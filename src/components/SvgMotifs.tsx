@@ -1,10 +1,9 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 
 /**
- * 1. Soundwave-to-Thread Ornament
+ * 1. Soundwave-to-Thread Section Divider
  */
 export function SoundwaveDivider({ className = "" }: { className?: string }) {
   return (
@@ -13,49 +12,39 @@ export function SoundwaveDivider({ className = "" }: { className?: string }) {
       aria-hidden="true"
     >
       <svg
-        viewBox="0 0 520 32"
+        viewBox="0 0 520 34"
         fill="none"
-        className="w-full max-w-md h-7 overflow-visible"
+        className="w-full max-w-md h-8 overflow-visible"
       >
-        <line
-          x1="20"
-          y1="16"
-          x2="195"
-          y2="16"
-          stroke="var(--accent-line)"
-          strokeWidth="0.9"
-          strokeOpacity="0.45"
-        />
         <path
-          d="M 205 16 C 213 16, 216 11, 221 11 C 226 11, 229 21, 234 21 C 239 21, 242 7, 248 7 C 254 7, 257 25, 260 25 C 263 25, 266 7, 272 7 C 278 7, 281 21, 286 21 C 291 21, 294 11, 299 11 C 304 11, 307 16, 315 16"
+          d="M 24 17 L 194 17"
           stroke="var(--accent-line)"
-          strokeWidth="1.2"
+          strokeWidth="1"
+          strokeOpacity="0.45"
           strokeLinecap="round"
         />
-        <line
-          x1="325"
-          y1="16"
-          x2="500"
-          y2="16"
+        <path
+          d="M 204 17 C 212 17, 215 11, 220 11 C 225 11, 228 23, 233 23 C 238 23, 241 7, 247 7 C 253 7, 256 27, 260 27 C 264 27, 267 7, 273 7 C 279 7, 282 23, 287 23 C 292 23, 295 11, 300 11 C 305 11, 308 17, 316 17"
           stroke="var(--accent-line)"
-          strokeWidth="0.9"
+          strokeWidth="1.35"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 326 17 L 496 17"
+          stroke="var(--accent-line)"
+          strokeWidth="1"
           strokeOpacity="0.45"
+          strokeLinecap="round"
         />
-        <path
-          d="M 200 13.5 L 202.5 16 L 200 18.5 L 197.5 16 Z"
-          fill="var(--accent-line)"
-        />
-        <path
-          d="M 320 13.5 L 322.5 16 L 320 18.5 L 317.5 16 Z"
-          fill="var(--accent-line)"
-        />
+        <circle cx="199" cy="17" r="1.8" fill="var(--accent-line)" fillOpacity="0.7" />
+        <circle cx="321" cy="17" r="1.8" fill="var(--accent-line)" fillOpacity="0.7" />
       </svg>
     </div>
   );
 }
 
 /**
- * 2. Crisp Stationery Corner Ticks (Sharp architectural ticks — no SaaS rounded corners)
+ * 2. Soft Curved Botanical Corner Flourishes (Matches rounded-[28px] / rounded-[32px] cards!)
  */
 export function CornerFlourishes({
   insetClass = "-inset-2.5",
@@ -68,76 +57,94 @@ export function CornerFlourishes({
       aria-hidden="true"
     >
       {/* Top-Left */}
-      <svg viewBox="0 0 28 28" fill="none" className="absolute top-0 left-0 w-6 h-6">
-        <path d="M 0.75 24 L 0.75 0.75 L 24 0.75" stroke="var(--accent-line)" strokeWidth="1.1" />
-        <circle cx="4.5" cy="4.5" r="1" fill="var(--accent-line)" />
+      <svg viewBox="0 0 44 44" fill="none" className="absolute top-0 left-0 w-9 h-9">
+        <path
+          d="M 2 38 L 2 22 C 2 10, 10 2, 22 2 L 38 2"
+          stroke="var(--accent-line)"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <circle cx="8" cy="8" r="1.4" fill="var(--accent-line)" fillOpacity="0.8" />
       </svg>
       {/* Top-Right */}
-      <svg viewBox="0 0 28 28" fill="none" className="absolute top-0 right-0 w-6 h-6 -scale-x-100">
-        <path d="M 0.75 24 L 0.75 0.75 L 24 0.75" stroke="var(--accent-line)" strokeWidth="1.1" />
-        <circle cx="4.5" cy="4.5" r="1" fill="var(--accent-line)" />
+      <svg viewBox="0 0 44 44" fill="none" className="absolute top-0 right-0 w-9 h-9 -scale-x-100">
+        <path
+          d="M 2 38 L 2 22 C 2 10, 10 2, 22 2 L 38 2"
+          stroke="var(--accent-line)"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <circle cx="8" cy="8" r="1.4" fill="var(--accent-line)" fillOpacity="0.8" />
       </svg>
       {/* Bottom-Left */}
-      <svg viewBox="0 0 28 28" fill="none" className="absolute bottom-0 left-0 w-6 h-6 -scale-y-100">
-        <path d="M 0.75 24 L 0.75 0.75 L 24 0.75" stroke="var(--accent-line)" strokeWidth="1.1" />
-        <circle cx="4.5" cy="4.5" r="1" fill="var(--accent-line)" />
+      <svg viewBox="0 0 44 44" fill="none" className="absolute bottom-0 left-0 w-9 h-9 -scale-y-100">
+        <path
+          d="M 2 38 L 2 22 C 2 10, 10 2, 22 2 L 38 2"
+          stroke="var(--accent-line)"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <circle cx="8" cy="8" r="1.4" fill="var(--accent-line)" fillOpacity="0.8" />
       </svg>
       {/* Bottom-Right */}
-      <svg viewBox="0 0 28 28" fill="none" className="absolute bottom-0 right-0 w-6 h-6 -scale-x-100 -scale-y-100">
-        <path d="M 0.75 24 L 0.75 0.75 L 24 0.75" stroke="var(--accent-line)" strokeWidth="1.1" />
-        <circle cx="4.5" cy="4.5" r="1" fill="var(--accent-line)" />
+      <svg viewBox="0 0 44 44" fill="none" className="absolute bottom-0 right-0 w-9 h-9 -scale-x-100 -scale-y-100">
+        <path
+          d="M 2 38 L 2 22 C 2 10, 10 2, 22 2 L 38 2"
+          stroke="var(--accent-line)"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        <circle cx="8" cy="8" r="1.4" fill="var(--accent-line)" fillOpacity="0.8" />
       </svg>
     </div>
   );
 }
 
 /**
- * 3. Die-Cut Cathedral Arch Portrait Frame (Sharp bottom corners like printed stationery)
+ * 3. Soft Arched Portrait SVG Trace + Flowing Soundwave Thread Cue
  */
 export function ArchedPortraitOverlay() {
   return (
     <svg
       viewBox="0 0 420 560"
       fill="none"
-      className="pointer-events-none absolute -inset-3 sm:-inset-3.5 w-[calc(100%+1.5rem)] sm:w-[calc(100%+1.75rem)] h-[calc(100%+1.5rem)] sm:h-[calc(100%+1.75rem)] z-20 overflow-visible"
+      className="pointer-events-none absolute -inset-3 sm:-inset-4 w-[calc(100%+1.5rem)] sm:w-[calc(100%+2rem)] h-[calc(100%+1.5rem)] sm:h-[calc(100%+2rem)] z-20 overflow-visible"
       aria-hidden="true"
     >
-      <motion.path
-        d="M 12 550 L 12 210 C 12 95, 100 10, 210 10 C 320 10, 408 95, 408 210 L 408 550 Z"
+      {/* Outer soft arch with gently rounded base */}
+      <path
+        d="M 14 522 L 14 212 C 14 96, 102 10, 210 10 C 318 10, 406 96, 406 212 L 406 522 Q 406 548 380 548 L 40 548 Q 14 548 14 522 Z"
         stroke="var(--accent-line)"
-        strokeWidth="1.15"
+        strokeWidth="1.3"
         strokeOpacity="0.82"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
       />
 
-      {/* Acoustic ripple near microphone */}
-      <motion.path
-        d="M 12 284 C -4 284, -8 274, -14 274 C -20 274, -24 294, -30 294 C -36 294, -40 268, -46 268 C -52 268, -56 298, -62 298 C -68 298, -72 284, -88 284"
+      {/* Inner whisper crown arc */}
+      <path
+        d="M 40 192 C 48 100, 122 26, 210 26 C 298 26, 372 100, 380 192"
         stroke="var(--accent-line)"
-        strokeWidth="1.1"
-        strokeOpacity="0.65"
+        strokeWidth="0.9"
+        strokeOpacity="0.4"
+        strokeLinecap="round"
+      />
+
+      {/* Soundwave thread emerging near her microphone */}
+      <path
+        d="M 14 278 C -4 278, -8 264, -15 264 C -22 264, -26 292, -33 292 C -40 292, -44 258, -51 258 C -58 258, -63 296, -70 296 C -77 296, -82 278, -98 278"
+        stroke="var(--accent-line)"
+        strokeWidth="1.3"
+        strokeOpacity="0.72"
         strokeLinecap="round"
         className="hidden lg:block"
-        initial={{ pathLength: 0, opacity: 0 }}
-        animate={{ pathLength: 1, opacity: 1 }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.7 }}
       />
 
-      {/* Crown diamond */}
-      <path
-        d="M 210 3 L 213.5 10 L 210 17 L 206.5 10 Z"
-        fill="#FAF8F5"
-        stroke="var(--accent-line)"
-        strokeWidth="1.05"
-      />
+      <circle cx="210" cy="10" r="3" fill="#FAF8F5" stroke="var(--accent-line)" strokeWidth="1.2" />
     </svg>
   );
 }
 
 /**
- * 4. Fine-Line Instagram Icon
+ * 4. Clean Instagram Icon
  */
 export function InstagramIcon({
   className = "w-4 h-4",
@@ -151,7 +158,7 @@ export function InstagramIcon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}

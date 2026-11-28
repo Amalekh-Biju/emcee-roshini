@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Play,
   ArrowUpRight,
@@ -14,32 +13,29 @@ import { SITE_CONTENT, type ShowcaseItem } from "@/data/content";
 import { CornerFlourishes, InstagramIcon } from "@/components/SvgMotifs";
 import { Reveal } from "@/components/InteractivePrimitives";
 
-function PlateCard({
+function MomentCard({
   item,
-  plateNum,
   aspectClass,
   delay = 0,
   onOpen,
   className = "",
 }: {
   item: ShowcaseItem;
-  plateNum: string;
   aspectClass: string;
   delay?: number;
   onOpen: () => void;
   className?: string;
 }) {
   return (
-    <Reveal delay={delay}>
-      <figure
+    <Reveal delay={delay} className={className}>
+      <div
         id={`showcase-${item.id}`}
-        data-cursor={item.type === "reel" ? "WATCH REEL" : "VIEW PLATE"}
         onClick={onOpen}
-        className={`group cursor-pointer ${className}`}
+        className="group cursor-pointer"
       >
-      {/* Sharp Matted Frame */}
-      <div className="bg-[#F3EFEA] p-2.5 border border-[#22201E]/10 transition-colors duration-500 group-hover:border-[#22201E]/28">
-        <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#EAE3DA]`}>
+        <div
+          className={`relative ${aspectClass} w-full overflow-hidden rounded-[28px] bg-[#EAE3DA] shadow-[0_14px_38px_-18px_rgba(34,32,30,0.14)]`}
+        >
           <Image
             src={item.posterSrc}
             alt={item.title}
@@ -48,22 +44,24 @@ function PlateCard({
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
 
-          {/* Subtle Reel Badge (CSS-only equalizer on hover) */}
-          {item.type === "reel" && (
-            <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 bg-[#22201E]/75 backdrop-blur-sm px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-[#FAF8F5]">
+          {/* Top Rounded Reel Pill */}
+          <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22201E]/65 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-medium text-[#FAF8F5]">
+              {item.type === "reel" && (
                 <Play className="w-2.5 h-2.5 fill-current" />
-                <span>{item.duration}</span>
-              </span>
+              )}
+              <span>{item.eventTag}</span>
+            </span>
 
+            {item.type === "reel" && (
               <span
-                className="flex items-end gap-[2px] h-3 px-2 py-0.5 bg-[#22201E]/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="flex items-end gap-[2px] h-4 rounded-full px-2.5 py-1 bg-[#22201E]/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 aria-hidden="true"
               >
                 {[50, 95, 65, 100].map((h, i) => (
                   <span
                     key={i}
-                    className="w-[1.5px] eq-bar"
+                    className="w-[2px] rounded-full eq-bar"
                     style={{
                       height: `${h}%`,
                       backgroundColor: item.accentHex,
@@ -72,27 +70,26 @@ function PlateCard({
                   />
                 ))}
               </span>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* Warm Soft Bottom Caption Overlay */}
+          <div className="absolute inset-x-0 bottom-0 p-5 pt-16 bg-gradient-to-t from-[#22201E]/85 via-[#22201E]/35 to-transparent text-[#FAF8F5]">
+            <p
+              className="text-[11px] font-medium tracking-wide mb-0.5"
+              style={{ color: item.accentHex }}
+            >
+              {item.locationTag}
+            </p>
+            <h3 className="font-editorial text-2xl font-medium leading-snug">
+              {item.title}
+            </h3>
+            <p className="mt-1 text-xs text-[#FAF8F5]/80 leading-relaxed">
+              {item.subtitle}
+            </p>
+          </div>
         </div>
       </div>
-
-      {/* Museum / Editorial Plate Caption Underneath */}
-      <figcaption className="mt-3.5 space-y-1 px-0.5">
-        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#6E675F]">
-          <span style={{ color: "var(--accent-line)" }}>
-            Plate {plateNum} &mdash; {item.locationTag}
-          </span>
-          <span>{item.eventTag}</span>
-        </div>
-        <h3 className="font-editorial text-2xl text-[#22201E] group-hover:underline underline-offset-4">
-          {item.title}
-        </h3>
-        <p className="text-xs text-[#6E675F] leading-relaxed">
-          {item.subtitle}
-        </p>
-      </figcaption>
-      </figure>
     </Reveal>
   );
 }
@@ -129,20 +126,23 @@ export function ShowcaseSection() {
   const [reelOne, reelTwo, folioStill, grandStage] = showcase.items;
 
   return (
-    <section id="moments" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Editorial Masthead */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-[#22201E]/12 mb-14">
-          <div>
+    <section id="moments" className="relative py-14 sm:py-20">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:pl-14">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="space-y-2.5 max-w-xl">
             <p
-              className="text-[10.5px] uppercase tracking-[0.24em] font-medium mb-2.5"
+              className="text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors duration-500"
               style={{ color: "var(--accent-line)" }}
             >
-              Moments in Motion
+              {showcase.eyebrow}
             </p>
-            <h2 className="font-editorial text-4xl sm:text-6xl font-normal tracking-[-0.02em] text-[#22201E] leading-[1.02]">
-              Glimpses <em className="italic">On Stage.</em>
+            <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#22201E] leading-[1.08]">
+              {showcase.title}
             </h2>
+            <p className="text-[15.5px] text-[#6E675F] leading-relaxed">
+              {showcase.subtitle}
+            </p>
           </div>
 
           <a
@@ -150,72 +150,70 @@ export function ShowcaseSection() {
             href={contact.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group self-start md:self-auto inline-flex items-center gap-2.5 py-1.5 border-b border-[#22201E]/25 hover:border-[#22201E] text-xs uppercase tracking-[0.18em] text-[#22201E] transition-colors"
+            className="self-start md:self-auto inline-flex items-center gap-2.5 rounded-full bg-[#F3EFEA] hover:bg-[#EAE3DA] px-5 py-3 text-xs font-medium text-[#22201E] transition-colors"
           >
             <InstagramIcon
               className="w-3.5 h-3.5"
               style={{ color: "var(--accent-line)" }}
             />
-            <span>Archive on {contact.instagramHandle}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span>More Reels on {contact.instagramHandle}</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#6E675F]" />
           </a>
         </div>
 
-        {/* Staggered Asymmetric Editorial Contact Sheet */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Rounded Asymmetric Editorial Gallery */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
           <div className="md:col-span-4">
-            <PlateCard
+            <MomentCard
               item={reelOne}
-              plateNum="I"
               aspectClass="aspect-[9/15]"
               delay={0}
               onOpen={() => setSelectedIndex(0)}
             />
           </div>
 
-          <div className="md:col-span-4 md:mt-16">
-            <PlateCard
+          <div className="md:col-span-4 md:mt-10">
+            <MomentCard
               item={reelTwo}
-              plateNum="II"
               aspectClass="aspect-[9/15]"
-              delay={0.1}
+              delay={0.08}
               onOpen={() => setSelectedIndex(1)}
             />
           </div>
 
-          <div className="md:col-span-4 space-y-8">
-            <PlateCard
+          <div className="md:col-span-4 space-y-6">
+            <MomentCard
               item={folioStill}
-              plateNum="III"
               aspectClass="aspect-[3/4]"
-              delay={0.18}
+              delay={0.14}
               onOpen={() => setSelectedIndex(2)}
             />
 
-            <div
-              className="border-l pl-5 py-1 space-y-2"
-              style={{ borderColor: "var(--accent-line)" }}
-            >
+            <div className="rounded-[24px] bg-[#F3EFEA] p-6 space-y-2">
+              <p
+                className="text-[11px] uppercase tracking-[0.18em] font-semibold"
+                style={{ color: "var(--accent-line)" }}
+              >
+                Personal Touch
+              </p>
               <p className="font-editorial italic text-xl leading-relaxed text-[#22201E]">
-                “Every family name is phonetic-checked ahead of time, and every
-                stage transition is walked through before the doors open.”
+                “Every family name is checked ahead of time, and every game or
+                cue is shaped around your crowd.”
               </p>
             </div>
           </div>
         </div>
 
-        {/* Wide Cinema Plate IV */}
-        <Reveal delay={0.08} className="mt-16 sm:mt-20">
-          <figure
+        {/* Wide Rounded Floral Stage Card */}
+        <Reveal delay={0.08} className="mt-8 sm:mt-10">
+          <div
             id={`showcase-${grandStage.id}`}
-            data-cursor="OPEN FRAME"
             onClick={() => setSelectedIndex(3)}
-            className="group cursor-pointer"
+            className="group relative rounded-[32px] bg-[#F3EFEA] p-4 sm:p-6 cursor-pointer shadow-[0_14px_45px_-20px_rgba(34,32,30,0.07)]"
           >
-          <div className="relative mx-2">
-            <CornerFlourishes insetClass="-inset-2.5" />
-            <div className="bg-[#F3EFEA] p-3 border border-[#22201E]/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-8 relative aspect-[16/9] w-full overflow-hidden bg-[#EAE3DA]">
+            <CornerFlourishes insetClass="inset-3 sm:inset-4" />
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <div className="lg:col-span-8 relative aspect-[16/9] w-full overflow-hidden rounded-[22px] bg-[#EAE3DA]">
                 <Image
                   src={grandStage.posterSrc}
                   alt={grandStage.title}
@@ -225,133 +223,124 @@ export function ShowcaseSection() {
                 />
               </div>
 
-              <figcaption className="lg:col-span-4 p-4 sm:p-6 space-y-4">
-                <p
-                  className="text-[10px] uppercase tracking-[0.22em]"
-                  style={{ color: "var(--accent-line)" }}
+              <div className="lg:col-span-4 px-2 py-2 sm:px-4 space-y-3.5">
+                <span
+                  className="inline-block rounded-full px-3.5 py-1 text-[11px] font-medium"
+                  style={{
+                    backgroundColor: "var(--accent-soft)",
+                    color: "var(--accent-line)",
+                  }}
                 >
-                  Plate IV &mdash; {grandStage.locationTag}
-                </p>
-                <h3 className="font-editorial text-3xl text-[#22201E] leading-tight">
+                  {grandStage.eventTag} &bull; {grandStage.locationTag}
+                </span>
+                <h3 className="font-editorial text-3xl font-medium text-[#22201E] leading-tight">
                   {grandStage.title}
                 </h3>
                 <p className="text-sm leading-[1.8] text-[#6E675F]">
-                  Arriving early for soundcheck means wireless mic gain, walk-up
-                  music cues, and spotlight angles are settled calmly before the
-                  first guest steps in.
+                  From cozy 80-guest blessings to 800-guest reception halls,
+                  Roshni arrives early for soundcheck so everything flows
+                  warmly from the very first welcome.
                 </p>
-                <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#22201E] pt-1 border-b border-[#22201E]/30 pb-0.5">
-                  <span>Inspect Full Plate</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </span>
-              </figcaption>
+              </div>
             </div>
           </div>
-          </figure>
         </Reveal>
       </div>
 
-      {/* Sharp Editorial Lightbox */}
-      <AnimatePresence>
-        {selectedItem && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeLightbox}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#22201E]/88 backdrop-blur-sm p-4 sm:p-6"
+      {/* Soft Rounded-[28px] Lightbox Modal */}
+      {selectedItem && (
+        <div
+          onClick={closeLightbox}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#22201E]/80 backdrop-blur-sm p-4 sm:p-6 animate-[fadeIn_200ms_ease-out]"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-3xl overflow-hidden rounded-[28px] bg-[#FAF8F5] shadow-2xl"
           >
-            <motion.div
-              key={selectedItem.id}
-              initial={{ scale: 0.97, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.98, opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl bg-[#FAF8F5] border border-[#22201E]/20"
+            <button
+              id="showcase-modal-close"
+              type="button"
+              onClick={closeLightbox}
+              aria-label="Close preview"
+              className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#22201E] hover:bg-[#F3EFEA] cursor-pointer"
             >
-              <button
-                id="showcase-modal-close"
-                type="button"
-                onClick={closeLightbox}
-                aria-label="Close preview"
-                className="absolute top-3 right-3 z-20 flex h-9 w-9 items-center justify-center bg-[#FAF8F5] text-[#22201E] border border-[#22201E]/15 hover:bg-[#F3EFEA] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <X className="w-4 h-4" />
+            </button>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12">
-                <div
-                  className={`sm:col-span-7 relative bg-[#22201E] ${
-                    selectedItem.aspect === "vertical"
-                      ? "aspect-[9/13]"
-                      : "aspect-[4/3]"
-                  } w-full`}
-                >
-                  <Image
-                    src={selectedItem.posterSrc}
-                    alt={selectedItem.title}
-                    fill
-                    sizes="(max-width: 768px) 95vw, 520px"
-                    className="object-cover"
-                  />
+            <div className="grid grid-cols-1 sm:grid-cols-12">
+              <div
+                className={`sm:col-span-7 relative bg-[#22201E] ${
+                  selectedItem.aspect === "vertical"
+                    ? "aspect-[9/13]"
+                    : "aspect-[4/3]"
+                } w-full`}
+              >
+                <Image
+                  src={selectedItem.posterSrc}
+                  alt={selectedItem.title}
+                  fill
+                  sizes="(max-width: 768px) 95vw, 520px"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="sm:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div className="space-y-3">
+                  <span
+                    className="inline-block rounded-full px-3 py-1 text-[11px] font-medium"
+                    style={{
+                      backgroundColor: "var(--accent-soft)",
+                      color: selectedItem.accentHex,
+                    }}
+                  >
+                    {selectedItem.eventTag} &bull; {selectedItem.locationTag}
+                  </span>
+                  <h3 className="font-editorial text-3xl text-[#22201E] leading-snug">
+                    {selectedItem.title}
+                  </h3>
+                  <p className="text-sm text-[#6E675F] leading-relaxed">
+                    {selectedItem.subtitle}
+                  </p>
                 </div>
 
-                <div className="sm:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                  <div className="space-y-3">
-                    <p
-                      className="text-[10px] uppercase tracking-[0.22em]"
-                      style={{ color: selectedItem.accentHex }}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between rounded-full bg-[#F3EFEA] px-4 py-2 text-xs text-[#6E675F]">
+                    <button
+                      type="button"
+                      onClick={() => stepLightbox(-1)}
+                      className="inline-flex items-center gap-1 hover:text-[#22201E] cursor-pointer"
                     >
-                      {selectedItem.eventTag} &bull; {selectedItem.locationTag}
-                    </p>
-                    <h3 className="font-editorial text-3xl text-[#22201E] leading-snug">
-                      {selectedItem.title}
-                    </h3>
-                    <p className="text-sm text-[#6E675F] leading-relaxed">
-                      {selectedItem.subtitle}
-                    </p>
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Prev</span>
+                    </button>
+                    <span className="tabular-nums text-[11px]">
+                      {(selectedIndex ?? 0) + 1} / {showcase.items.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => stepLightbox(1)}
+                      className="inline-flex items-center gap-1 hover:text-[#22201E] cursor-pointer"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-y border-[#22201E]/12 py-2.5 text-xs text-[#6E675F]">
-                      <button
-                        type="button"
-                        onClick={() => stepLightbox(-1)}
-                        className="inline-flex items-center gap-1 hover:text-[#22201E] cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>Previous</span>
-                      </button>
-                      <span className="tabular-nums text-[11px]">
-                        {(selectedIndex ?? 0) + 1} / {showcase.items.length}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => stepLightbox(1)}
-                        className="inline-flex items-center gap-1 hover:text-[#22201E] cursor-pointer"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <a
-                      href={selectedItem.instagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#22201E] text-[#FAF8F5] px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] hover:bg-[#35312D] transition-colors"
-                    >
-                      <InstagramIcon className="w-3.5 h-3.5" />
-                      <span>Watch on {contact.instagramHandle}</span>
-                    </a>
-                  </div>
+                  <a
+                    href={selectedItem.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#22201E] text-[#FAF8F5] px-5 py-3.5 text-xs font-medium tracking-wide hover:bg-[#35312D] transition-colors"
+                  >
+                    <InstagramIcon className="w-3.5 h-3.5" />
+                    <span>Watch on {contact.instagramHandle}</span>
+                  </a>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

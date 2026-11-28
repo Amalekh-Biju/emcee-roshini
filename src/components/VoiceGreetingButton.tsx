@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause } from "lucide-react";
+import { Volume2, Pause } from "lucide-react";
 import { SITE_CONTENT } from "@/data/content";
 
+const BARS = [40, 75, 55, 95, 100, 65, 85, 90, 50, 80, 60, 45];
+
 /**
- * Circular Editorial Voice Stamp + CSS GPU Soundbars
- * Zero idle JS requestAnimationFrame loops — uses pure CSS compositor transforms when playing!
+ * Warm Rounded Audio Greeting Pill ("Tap to hear Roshni's greeting")
+ * Zero idle JS overhead — animates via pure GPU CSS `.eq-bar` when playing!
  */
 export function VoiceGreetingStamp() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -16,7 +17,8 @@ export function VoiceGreetingStamp() {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const { greetingAudioSrc, transcript } = SITE_CONTENT.hero.voiceGreeting;
+  const { label, playingLabel, greetingAudioSrc, transcript } =
+    SITE_CONTENT.hero.voiceGreeting;
 
   const stopPlayback = useCallback(() => {
     if (audioElRef.current) {
@@ -72,7 +74,7 @@ export function VoiceGreetingStamp() {
         osc.stop(now + idx * 0.14 + 2.4);
       });
     } catch {
-      // Ignore if browser audio policy blocks
+      // Ignore if browser blocks audio
     }
   }, []);
 
@@ -100,97 +102,56 @@ export function VoiceGreetingStamp() {
   };
 
   return (
-    <div className="inline-flex flex-col items-start">
+    <div className="pt-1">
       <button
         id="hero-voice-greeting"
         type="button"
         onClick={handleToggle}
         aria-pressed={isPlaying}
-        className="group inline-flex items-center gap-4 py-2 text-left cursor-pointer focus:outline-none"
+        className="group inline-flex items-center gap-3.5 rounded-full bg-[#F3EFEA] hover:bg-[#ECE6DE] pl-2.5 pr-5 py-2 transition-colors duration-300 cursor-pointer shadow-[0_4px_20px_rgba(34,32,30,0.04)]"
       >
-        {/* Tactile Rotating Circular Seal */}
-        <span className="relative flex h-12 w-12 items-center justify-center">
-          <svg
-            viewBox="0 0 80 80"
-            className={`absolute inset-0 h-full w-full ${
-              isPlaying ? "spin-slow" : "transition-transform duration-700 group-hover:rotate-45"
-            }`}
-          >
-            <defs>
-              <path
-                id="sealCircle"
-                d="M 40,40 m -30,0 a 30,30 0 1,1 60,0 a 30,30 0 1,1 -60,0"
-              />
-            </defs>
-            <circle
-              cx="40"
-              cy="40"
-              r="38"
-              fill="#FAF8F5"
-              stroke="var(--accent-line)"
-              strokeWidth="1"
-              strokeOpacity="0.6"
-            />
-            <text
-              fill="#6E675F"
-              fontSize="7.2"
-              letterSpacing="2.4"
-              className="uppercase font-sans"
-            >
-              <textPath href="#sealCircle">
-                VOICE SIGNATURE • HEAR ROSHNI •
-              </textPath>
-            </text>
-          </svg>
-
-          <span
-            className="relative z-10 flex h-6 w-6 items-center justify-center"
-            style={{ color: "#22201E" }}
-          >
-            {isPlaying ? (
-              <Pause className="w-3 h-3 fill-current" />
-            ) : (
-              <Play className="w-3 h-3 fill-current ml-0.5" />
-            )}
-          </span>
+        <span
+          className="flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105"
+          style={{
+            backgroundColor: "var(--accent-soft)",
+            color: "var(--accent-line)",
+          }}
+        >
+          {isPlaying ? (
+            <Pause className="w-3.5 h-3.5" />
+          ) : (
+            <Volume2 className="w-3.5 h-3.5" />
+          )}
         </span>
 
-        {/* Editorial Label + CSS Soundwave */}
-        <span className="flex flex-col">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-[#22201E] font-medium group-hover:underline underline-offset-4">
-            {isPlaying ? "Playing stage cue" : "Listen to stage greeting"}
-          </span>
-          <span className="mt-1.5 flex items-end gap-[3px] h-3" aria-hidden="true">
-            {[45, 90, 60, 100, 70, 85, 50, 95, 65, 40].map((h, i) => (
-              <span
-                key={i}
-                className={`w-[1.5px] ${isPlaying ? "eq-bar" : ""}`}
-                style={{
-                  height: `${isPlaying ? 100 : h * 0.55}%`,
-                  backgroundColor: "var(--accent-line)",
-                  animationDelay: `${i * 0.08}s`,
-                  opacity: isPlaying ? 0.95 : 0.5,
-                }}
-              />
-            ))}
-          </span>
+        {/* Gold Soundwave Bars */}
+        <span className="flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
+          {BARS.map((h, i) => (
+            <span
+              key={i}
+              className={`w-[2px] rounded-full ${isPlaying ? "eq-bar" : ""}`}
+              style={{
+                height: `${isPlaying ? 100 : h * 0.55}%`,
+                backgroundColor: "var(--accent-line)",
+                animationDelay: `${i * 0.08}s`,
+                opacity: isPlaying ? 0.95 : 0.65,
+              }}
+            />
+          ))}
+        </span>
+
+        <span className="text-xs font-medium text-[#22201E]/85">
+          {isPlaying ? playingLabel : label}
         </span>
       </button>
 
-      <AnimatePresence>
-        {showTranscript && (
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-2 max-w-md font-editorial italic text-lg leading-relaxed text-[#6E675F] pl-3.5 border-l"
-            style={{ borderColor: "var(--accent-line)" }}
-          >
-            {transcript}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {showTranscript && (
+        <p
+          className="mt-3 max-w-md rounded-2xl bg-[#F3EFEA]/80 px-4 py-3 font-editorial italic text-lg leading-snug text-[#6E675F] animate-[fadeIn_300ms_ease-out]"
+        >
+          {transcript}
+        </p>
+      )}
     </div>
   );
 }

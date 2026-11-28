@@ -14,9 +14,9 @@ html[data-theme="weddings"] {
 }
 
 html[data-theme="communion"] {
-  --accent-line: #7B889E;
-  --accent-soft: rgba(123, 136, 158, 0.13);
-  --accent-border: rgba(123, 136, 158, 0.42);
+  --accent-line: #8E9AAF;
+  --accent-soft: rgba(142, 154, 175, 0.14);
+  --accent-border: rgba(142, 154, 175, 0.42);
 }
 
 html[data-theme="milestones"] {

@@ -1,6 +1,5 @@
 import { AccentProvider } from "@/context/AccentContext";
-import { StoryThread } from "@/components/StoryThread";
-import { PluckableString } from "@/components/InteractivePrimitives";
+import { StoryThread, SectionThreadConnector } from "@/components/StoryThread";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { StorySection } from "@/components/StorySection";
@@ -14,10 +13,10 @@ export default function HomePage() {
   return (
     <AccentProvider>
       <div className="min-h-screen flex flex-col">
-        {/* Lightweight 120fps GPU Story Thread */}
+        {/* Continuous Flowing Metallic SVG Story Thread (Visible on all laptops & desktops!) */}
         <StoryThread />
 
-        {/* Editorial Masthead */}
+        {/* Floating Rounded Pill Navbar */}
         <Navbar />
 
         <main className="flex-1">
@@ -27,25 +26,28 @@ export default function HomePage() {
           {/* Section 2: The Heart ("My Emcee Story" / എൻ്റെ Emcee കഥ) */}
           <StorySection />
 
-          {/* Section 3: Celebrations & Stage Formats */}
+          <SectionThreadConnector />
+
+          {/* Section 3: Celebrations & Services */}
           <CelebrationsSection />
 
-          {/* Pluckable Acoustic Thread Bridge */}
-          <div className="mx-auto max-w-6xl px-5 sm:px-8 -my-4">
-            <PluckableString />
-          </div>
+          <SectionThreadConnector flip />
 
           {/* Section 4: Moments in Motion */}
           <ShowcaseSection />
 
+          <SectionThreadConnector />
+
           {/* Section 5: Client Love & Stage Notes */}
           <TestimonialsSection />
 
-          {/* Section 6: Save the Date (Interactive Booking Suite) */}
+          <SectionThreadConnector flip />
+
+          {/* Section 6: Save the Date */}
           <BookingSection />
         </main>
 
-        {/* Colophon Footer */}
+        {/* Rounded Linen Colophon Footer */}
         <Footer />
       </div>
     </AccentProvider>

@@ -30,83 +30,69 @@ export function StorySection() {
   const isMalayalam = lang === "ml";
 
   return (
-    <section ref={sectionRef} id="story" className="relative py-20 sm:py-28">
-      <Reveal className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="relative bg-[#F3EFEA] px-6 py-14 sm:px-14 sm:py-20 border border-[#22201E]/10">
-          <CornerFlourishes insetClass="inset-3 sm:inset-4" />
+    <section ref={sectionRef} id="story" className="relative py-12 sm:py-16">
+      <Reveal className="mx-auto max-w-5xl px-5 sm:px-8 lg:pl-14">
+        {/* Soft Rounded Linen Invitation Card — No Harsh Dark Borders */}
+        <div className="relative rounded-[32px] sm:rounded-[40px] bg-[#F3EFEA] px-6 py-12 sm:px-14 sm:py-18 shadow-[0_14px_45px_-20px_rgba(34,32,30,0.07)]">
+          <CornerFlourishes insetClass="inset-3.5 sm:inset-5" />
 
-          {/* Top Ornament + Zero-Reflow Typographic Switch */}
-          <div className="relative z-10 flex flex-col items-center text-center space-y-5">
+          {/* Top Bar: Eyebrow + Rounded [ English | മലയാളം ] Pill Toggle */}
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[#22201E]/[0.07]">
             <p
-              className="text-[10.5px] uppercase tracking-[0.26em] font-medium transition-colors duration-500"
+              className="text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors duration-500"
               style={{ color: "var(--accent-line)" }}
             >
-              Behind the Microphone
+              {SITE_CONTENT.story.eyebrow}
             </p>
 
+            {/* Clean Rounded Pill Toggle */}
             <div
               role="group"
-              aria-label="Choose story language"
-              className="inline-flex items-center gap-4 text-sm border-y border-[#22201E]/12 px-5 py-2"
+              aria-label="Story Language Selector"
+              className="inline-flex self-start sm:self-auto items-center rounded-full bg-[#FAF8F5] p-1 shadow-[0_2px_10px_rgba(34,32,30,0.04)]"
             >
               <button
                 id="story-lang-en"
                 type="button"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`relative py-0.5 transition-colors cursor-pointer font-editorial text-lg ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-250 cursor-pointer ${
                   lang === "en"
-                    ? "text-[#22201E] font-semibold"
+                    ? "bg-[#22201E] text-[#FAF8F5]"
                     : "text-[#6E675F] hover:text-[#22201E]"
                 }`}
               >
-                <span>English</span>
-                <span
-                  className="absolute inset-x-0 -bottom-1 h-[1.5px] transition-transform duration-300 origin-left"
-                  style={{
-                    backgroundColor: "var(--accent-line)",
-                    transform: lang === "en" ? "scaleX(1)" : "scaleX(0)",
-                  }}
-                />
+                English
               </button>
-
-              <span className="text-[#22201E]/25 select-none">/</span>
 
               <button
                 id="story-lang-ml"
                 type="button"
                 onClick={() => setLang("ml")}
                 aria-pressed={lang === "ml"}
-                className={`relative py-0.5 transition-colors cursor-pointer font-ml text-sm ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium font-ml transition-all duration-250 cursor-pointer ${
                   lang === "ml"
-                    ? "text-[#22201E] font-semibold"
+                    ? "bg-[#22201E] text-[#FAF8F5]"
                     : "text-[#6E675F] hover:text-[#22201E]"
                 }`}
               >
-                <span>മലയാളം</span>
-                <span
-                  className="absolute inset-x-0 -bottom-1 h-[1.5px] transition-transform duration-300 origin-left"
-                  style={{
-                    backgroundColor: "var(--accent-line)",
-                    transform: lang === "ml" ? "scaleX(1)" : "scaleX(0)",
-                  }}
-                />
+                മലയാളം
               </button>
             </div>
           </div>
 
-          {/* Personal Letter Prose */}
+          {/* Heartfelt Narrative */}
           <div
             key={lang}
-            className="relative z-10 mt-10 sm:mt-12 max-w-2xl mx-auto animate-[fadeIn_320ms_ease-out]"
+            className="relative z-10 mt-9 sm:mt-11 max-w-3xl mx-auto animate-[fadeIn_320ms_ease-out]"
           >
-            <div className="text-center space-y-2.5 mb-10">
+            <div className="space-y-2 mb-7">
               <h2
                 className={`${
                   isMalayalam
                     ? "font-ml text-3xl sm:text-[2.5rem] leading-[1.35]"
-                    : "font-editorial text-4xl sm:text-5xl leading-[1.08]"
-                } font-normal text-[#22201E]`}
+                    : "font-editorial text-4xl sm:text-5xl leading-[1.1]"
+                } font-medium text-[#22201E]`}
               >
                 {currentStory.title}
               </h2>
@@ -114,7 +100,7 @@ export function StorySection() {
                 className={`${
                   isMalayalam
                     ? "font-ml text-sm sm:text-base"
-                    : "font-editorial italic text-xl"
+                    : "font-editorial italic text-xl sm:text-2xl"
                 } text-[#6E675F]`}
               >
                 {currentStory.subtitle}
@@ -122,69 +108,66 @@ export function StorySection() {
             </div>
 
             <blockquote
-              className={`text-center mb-10 px-2 sm:px-6 ${
+              className={`my-7 rounded-2xl bg-[#FAF8F5]/75 px-5 py-4 sm:px-7 sm:py-5 ${
                 isMalayalam
-                  ? "font-ml text-lg sm:text-xl leading-[1.9]"
-                  : "font-editorial italic text-2xl sm:text-[1.7rem] leading-[1.42]"
+                  ? "font-ml text-base sm:text-lg leading-[1.9]"
+                  : "font-editorial italic text-2xl sm:text-[1.65rem] leading-[1.42]"
               } text-[#22201E]`}
             >
               “{currentStory.leadQuote}”
             </blockquote>
 
             <div
-              className={`space-y-6 text-[#22201E]/88 ${
+              className={`space-y-5 text-[#22201E]/88 ${
                 isMalayalam
                   ? "font-ml text-[16px] sm:text-[17px] leading-[2.05]"
-                  : "text-[16px] sm:text-[16.5px] leading-[1.88]"
+                  : "text-[16px] sm:text-[16.5px] leading-[1.85]"
               }`}
             >
-              {currentStory.chapters.map((ch, idx) => (
+              {currentStory.paragraphs.map((para, idx) => (
                 <p
                   key={idx}
                   className={idx === 0 && !isMalayalam ? "story-dropcap" : ""}
                 >
-                  {ch.body}
+                  {para}
                 </p>
               ))}
             </div>
 
-            {/* Sign-Off */}
-            <div className="mt-10 text-right">
+            <div className="mt-8 text-right">
               <p
                 className={`${
                   isMalayalam
-                    ? "font-ml text-lg font-medium"
-                    : "font-editorial italic text-3xl"
+                    ? "font-ml text-base font-medium"
+                    : "font-editorial italic text-2xl"
                 } text-[#22201E]`}
               >
                 &mdash; {currentStory.signature}
               </p>
-              <p
-                className={`text-[11px] text-[#6E675F] mt-1 ${
-                  isMalayalam ? "font-ml" : "uppercase tracking-[0.2em]"
-                }`}
-              >
-                {currentStory.signatureRole}
-              </p>
             </div>
 
-            <SoundwaveDivider className="my-10" />
+            <SoundwaveDivider className="my-8" />
 
-            {/* Minimalist Hairline Ledger */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#22201E]/12 text-center">
+            {/* Minimalist Stat Row (No Boxy Nested Cards) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#22201E]/10 text-center">
               {currentStory.stats.map((stat, idx) => (
                 <div key={idx} className="py-4 sm:py-1 sm:px-4">
-                  <p className="font-editorial text-4xl font-normal text-[#22201E]">
+                  <p className="font-editorial text-3xl sm:text-4xl font-medium text-[#22201E]">
                     <AnimatedCounter value={stat.number} suffix={stat.suffix} />
                   </p>
                   <p
-                    className={`mt-1 text-xs uppercase tracking-[0.16em] font-medium text-[#22201E] ${
-                      isMalayalam
-                        ? "font-ml normal-case tracking-normal text-sm"
-                        : ""
+                    className={`mt-1 text-sm font-medium text-[#22201E] ${
+                      isMalayalam ? "font-ml" : ""
                     }`}
                   >
                     {stat.label}
+                  </p>
+                  <p
+                    className={`mt-0.5 text-xs text-[#6E675F] ${
+                      isMalayalam ? "font-ml" : ""
+                    }`}
+                  >
+                    {stat.detail}
                   </p>
                 </div>
               ))}

@@ -8,11 +8,6 @@ import { useAccent } from "@/context/AccentContext";
 import { CornerFlourishes } from "@/components/SvgMotifs";
 import { Reveal } from "@/components/InteractivePrimitives";
 
-/**
- * CelebrationsSection — Stable-Height Split Showcase (Zero Height-Reflow Stutter!)
- * Switching between I, II, III, IV crossfades a stable-height two-column stage
- * with zero layout shift (CLS = 0) and zero accordion page-pushing lag.
- */
 export function CelebrationsSection() {
   const { activeCategory, setActiveCategory, inquireForCategory } = useAccent();
 
@@ -25,33 +20,30 @@ export function CelebrationsSection() {
   };
 
   return (
-    <section id="celebrations" className="relative py-20 sm:py-28">
-      <Reveal className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Heading */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-[#22201E]/15">
-          <div>
-            <p
-              className="text-[10.5px] uppercase tracking-[0.24em] font-medium mb-2.5 transition-colors duration-500"
-              style={{ color: "var(--accent-line)" }}
-            >
-              Celebrations &amp; Stage Formats
-            </p>
-            <h2 className="font-editorial text-4xl sm:text-6xl font-normal tracking-[-0.02em] text-[#22201E] leading-[1.02]">
-              The Stages She <em className="italic">Hosts.</em>
-            </h2>
-          </div>
-
-          <p className="max-w-sm text-sm text-[#6E675F] leading-relaxed">
-            Choose an occasion below to view Roshni’s run-of-show structure and
-            stage approach.
+    <section id="celebrations" className="relative py-14 sm:py-20">
+      <Reveal className="mx-auto max-w-6xl px-5 sm:px-8 lg:pl-14">
+        {/* Warm Section Heading */}
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-9">
+          <p
+            className="text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors duration-500"
+            style={{ color: "var(--accent-line)" }}
+          >
+            CELEBRATIONS &amp; SERVICES &bull; {currentCat.metallicName}
+          </p>
+          <h2 className="font-editorial text-4xl sm:text-5xl font-medium text-[#22201E] leading-[1.08]">
+            Tailored for Every Milestone
+          </h2>
+          <p className="text-[15.5px] text-[#6E675F] leading-relaxed">
+            Tap an occasion to explore how Roshni shapes the flow, energy, and
+            moments on stage.
           </p>
         </div>
 
-        {/* 4-Column Stage Format Selector Bar (Zero Reflow) */}
+        {/* Rounded-Full Category Pill Tabs */}
         <div
           role="tablist"
-          aria-label="Celebration Formats"
-          className="grid grid-cols-2 lg:grid-cols-4 border-b border-[#22201E]/12 divide-y lg:divide-y-0 divide-x divide-[#22201E]/10"
+          aria-label="Celebration Categories"
+          className="flex flex-wrap items-center justify-center gap-2.5 mb-10"
         >
           {SITE_CONTENT.celebrations.map((cat) => {
             const isSelected = activeCategory === cat.id;
@@ -63,128 +55,96 @@ export function CelebrationsSection() {
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => handleSelect(cat.id)}
-                className={`relative px-4 sm:px-6 py-5 text-left transition-colors duration-300 cursor-pointer focus:outline-none ${
+                className={`inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-medium transition-all duration-300 cursor-pointer ${
                   isSelected
-                    ? "bg-[#F3EFEA]"
-                    : "bg-transparent hover:bg-[#F3EFEA]/55"
+                    ? "bg-[#22201E] text-[#FAF8F5] shadow-[0_8px_24px_-8px_rgba(34,32,30,0.3)]"
+                    : "bg-[#F3EFEA] text-[#6E675F] hover:text-[#22201E] hover:bg-[#EAE3DA]"
                 }`}
               >
                 <span
-                  className="absolute inset-x-0 bottom-0 h-[2px] transition-transform duration-300 origin-left"
-                  style={{
-                    backgroundColor: cat.accentHex,
-                    transform: isSelected ? "scaleX(1)" : "scaleX(0)",
-                  }}
+                  className="h-2 w-2 rounded-full"
+                  style={{ backgroundColor: cat.accentHex }}
                 />
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="font-editorial italic text-base"
-                    style={{ color: cat.accentHex }}
-                  >
-                    {cat.roman}.
-                  </span>
-                  <span className="font-ml text-[11px] text-[#6E675F] hidden sm:inline">
-                    {cat.malayalamSubtitle.split("•")[0]}
-                  </span>
-                </div>
-                <p
-                  className={`mt-1.5 font-editorial text-xl sm:text-2xl leading-tight ${
-                    isSelected ? "text-[#22201E]" : "text-[#6E675F]"
-                  }`}
-                >
-                  {cat.shortLabel}
-                </p>
+                <span>{cat.shortLabel}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Stable Two-Column Stage Spread */}
+        {/* Soft Rounded-[36px] Linen Showcase Card */}
         <div
           key={currentCat.id}
-          className="pt-12 sm:pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center animate-[fadeIn_350ms_ease-out]"
+          className="relative rounded-[32px] sm:rounded-[36px] bg-[#F3EFEA] p-6 sm:p-10 lg:p-12 shadow-[0_14px_45px_-20px_rgba(34,32,30,0.07)] animate-[fadeIn_340ms_ease-out]"
         >
-          {/* Left: Matted Stage Photograph */}
-          <div className="lg:col-span-6">
-            <div className="relative mx-2">
-              <CornerFlourishes insetClass="-inset-2.5" />
-              <div className="bg-[#F3EFEA] p-2.5 border border-[#22201E]/10">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE3DA]">
-                  <Image
-                    src={currentCat.image}
-                    alt={currentCat.imageAlt}
-                    fill
-                    sizes="(max-width: 1024px) 92vw, 540px"
-                    className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
-                  />
-                </div>
+          <CornerFlourishes insetClass="inset-3.5 sm:inset-5" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Rounded-[24px] Stage Photo */}
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[#EAE3DA]">
+                <Image
+                  src={currentCat.image}
+                  alt={currentCat.imageAlt}
+                  fill
+                  sizes="(max-width: 1024px) 92vw, 540px"
+                  className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                />
               </div>
-              <div className="mt-3 flex items-center justify-between text-[10.5px] uppercase tracking-[0.2em]">
-                <span style={{ color: currentCat.accentHex }}>
-                  {currentCat.metallicName} Palette
+              <div className="mt-3.5 flex items-center justify-between px-1 text-xs text-[#6E675F]">
+                <span
+                  className="font-medium"
+                  style={{ color: currentCat.accentHex }}
+                >
+                  {currentCat.atmosphereTag}
                 </span>
-                <span className="font-ml normal-case tracking-normal text-xs text-[#6E675F]">
+                <span className="font-ml text-xs">
                   {currentCat.malayalamSubtitle}
                 </span>
               </div>
             </div>
-          </div>
 
-          {/* Right: Editorial Copy & Run-of-Show Cues */}
-          <div className="lg:col-span-6 space-y-6">
-            <div>
-              <p
-                className="text-[11px] uppercase tracking-[0.2em] font-medium mb-2"
-                style={{ color: currentCat.accentHex }}
-              >
-                {currentCat.venueAtmosphere}
-              </p>
-              <h3 className="font-editorial text-3xl sm:text-4xl text-[#22201E] leading-tight">
+            {/* Warm Editorial Copy & Soft Highlight Pills */}
+            <div className="lg:col-span-6 space-y-6">
+              <h3 className="font-editorial text-3xl sm:text-4xl font-medium text-[#22201E] leading-tight">
                 {currentCat.title}
               </h3>
-            </div>
 
-            <p className="text-[16px] leading-[1.82] text-[#6E675F]">
-              {currentCat.description}
-            </p>
+              <p className="text-[16px] leading-[1.82] text-[#6E675F]">
+                {currentCat.description}
+              </p>
 
-            <div className="border-t border-[#22201E]/12 divide-y divide-[#22201E]/10">
-              {currentCat.cues.map((cue) => (
-                <div
-                  key={cue.code}
-                  className="py-3.5 grid grid-cols-12 gap-3 items-baseline"
-                >
-                  <span
-                    className="col-span-3 sm:col-span-2 text-[10.5px] font-semibold uppercase tracking-[0.18em]"
-                    style={{ color: currentCat.accentHex }}
+              {/* Soft Rounded Highlight Rows */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {currentCat.highlights.map((item, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl bg-[#FAF8F5] px-4 py-3.5 flex items-start gap-2.5"
                   >
-                    {cue.code}
-                  </span>
-                  <div className="col-span-9 sm:col-span-10">
-                    <p className="text-sm font-medium text-[#22201E]">
-                      {cue.title}
-                    </p>
-                    <p className="text-xs text-[#6E675F] mt-0.5 leading-relaxed">
-                      {cue.detail}
-                    </p>
+                    <span
+                      className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: currentCat.accentHex }}
+                    />
+                    <span className="text-[13.5px] leading-snug text-[#22201E]/90">
+                      {item}
+                    </span>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="pt-2">
-              <button
-                id={`inquire-${currentCat.id}`}
-                type="button"
-                onClick={() => inquireForCategory(currentCat.id)}
-                className="group inline-flex items-center gap-2.5 bg-[#22201E] text-[#FAF8F5] px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.18em] hover:bg-[#35312D] transition-colors cursor-pointer"
-              >
-                <span>Hold Date for {currentCat.shortLabel}</span>
-                <ArrowUpRight
-                  className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  style={{ color: currentCat.accentHex }}
-                />
-              </button>
+              <div className="pt-1">
+                <button
+                  id={`inquire-${currentCat.id}`}
+                  type="button"
+                  onClick={() => inquireForCategory(currentCat.id)}
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#22201E] text-[#FAF8F5] px-6 py-3.5 text-xs font-medium tracking-wide hover:bg-[#35312D] transition-colors cursor-pointer"
+                >
+                  <span>Inquire for {currentCat.shortLabel}</span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    style={{ color: currentCat.accentHex }}
+                  />
+                </button>
+              </div>
             </div>
           </div>
         </div>

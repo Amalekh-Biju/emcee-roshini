@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-@property --accent-line {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #C59B5F;
-}
-
 :root,
 html[data-theme="weddings"] {
   --bg-alabaster: #FAF8F5;
@@ -15,26 +9,26 @@ html[data-theme="weddings"] {
   --text-taupe: #6E675F;
 
   --accent-line: #C59B5F;
-  --accent-soft: rgba(197, 155, 95, 0.11);
-  --accent-border: rgba(197, 155, 95, 0.38);
+  --accent-soft: rgba(197, 155, 95, 0.12);
+  --accent-border: rgba(197, 155, 95, 0.42);
 }
 
 html[data-theme="communion"] {
-  --accent-line: #8E9AAF;
-  --accent-soft: rgba(142, 154, 175, 0.13);
-  --accent-border: rgba(142, 154, 175, 0.42);
+  --accent-line: #7B889E;
+  --accent-soft: rgba(123, 136, 158, 0.13);
+  --accent-border: rgba(123, 136, 158, 0.42);
 }
 
 html[data-theme="milestones"] {
   --accent-line: #C87D65;
-  --accent-soft: rgba(200, 125, 101, 0.12);
-  --accent-border: rgba(200, 125, 101, 0.4);
+  --accent-soft: rgba(200, 125, 101, 0.13);
+  --accent-border: rgba(200, 125, 101, 0.42);
 }
 
 html[data-theme="corporate"] {
   --accent-line: #8C6D46;
-  --accent-soft: rgba(140, 109, 70, 0.12);
-  --accent-border: rgba(140, 109, 70, 0.4);
+  --accent-soft: rgba(140, 109, 70, 0.13);
+  --accent-border: rgba(140, 109, 70, 0.42);
 }
 
 @theme inline {
@@ -51,7 +45,6 @@ html {
   background-color: var(--bg-alabaster);
   color: var(--text-charcoal);
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
-  transition: --accent-line 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -59,17 +52,6 @@ body {
   color: var(--text-charcoal);
   overflow-x: hidden;
   position: relative;
-}
-
-/* Cotton stationery texture */
-.paper-noise::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .font-editorial {
@@ -93,7 +75,7 @@ body {
   font-weight: 500;
 }
 
-/* Pure CSS GPU soundbars (zero JS rAF overhead) */
+/* Pure CSS GPU soundbars */
 @keyframes eqPulse {
   0%, 100% {
     transform: scaleY(0.32);
@@ -121,8 +103,19 @@ body {
   animation: slowSpin 18s linear infinite;
 }
 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0.55;
+  opacity: 0.65;
   cursor: pointer;
 }
 

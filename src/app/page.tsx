@@ -1,6 +1,6 @@
 import { AccentProvider } from "@/context/AccentContext";
 import { StoryThread } from "@/components/StoryThread";
-import { StageCursorFollower, PluckableString } from "@/components/InteractivePrimitives";
+import { PluckableString } from "@/components/InteractivePrimitives";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { StorySection } from "@/components/StorySection";
@@ -13,14 +13,11 @@ import { Footer } from "@/components/Footer";
 export default function HomePage() {
   return (
     <AccentProvider>
-      <div className="paper-noise paper-grain min-h-screen flex flex-col">
-        {/* Contextual Studio Cursor Pill on Desktop */}
-        <StageCursorFollower />
-
-        {/* Continuous Scroll-Driven Metallic SVG Story Thread */}
+      <div className="min-h-screen flex flex-col">
+        {/* Lightweight 120fps GPU Story Thread */}
         <StoryThread />
 
-        {/* Editorial Sticky Navigation */}
+        {/* Editorial Masthead */}
         <Navbar />
 
         <main className="flex-1">
@@ -30,25 +27,25 @@ export default function HomePage() {
           {/* Section 2: The Heart ("My Emcee Story" / എൻ്റെ Emcee കഥ) */}
           <StorySection />
 
-          {/* Section 3: Celebrations & Run-of-Show (Sticky Curtain-Wipe Stage) */}
+          {/* Section 3: Celebrations & Stage Formats */}
           <CelebrationsSection />
 
-          {/* Interactive Pluckable Acoustic Thread Bridge */}
-          <div className="mx-auto max-w-6xl px-5 sm:px-8 -my-6">
+          {/* Pluckable Acoustic Thread Bridge */}
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 -my-4">
             <PluckableString />
           </div>
 
-          {/* Section 4: Moments in Motion (Interactive Expanding Reel Deck) */}
+          {/* Section 4: Moments in Motion */}
           <ShowcaseSection />
 
-          {/* Section 5: Client Notes (Auto-Advancing Editorial Reader) */}
+          {/* Section 5: Client Love & Stage Notes */}
           <TestimonialsSection />
 
-          {/* Section 6: Save the Date (Live Typeset Invitation Studio) */}
+          {/* Section 6: Save the Date (Interactive Booking Suite) */}
           <BookingSection />
         </main>
 
-        {/* Invitation Colophon Footer */}
+        {/* Colophon Footer */}
         <Footer />
       </div>
     </AccentProvider>

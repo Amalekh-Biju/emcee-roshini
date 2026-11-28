@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { SITE_CONTENT } from "@/data/content";
 
@@ -17,49 +16,64 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const lastScrolledRef = useRef(false);
 
   useEffect(() => {
+    // Only triggers setState when crossing y=20 threshold (0 re-renders while scrolling!)
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-      const ids = ["story", "celebrations", "moments", "notes", "book"];
-      let current = "";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 200 && rect.bottom >= 160) {
-            current = id;
-            break;
-          }
-        }
+      const isPast = window.scrollY > 20;
+      if (isPast !== lastScrolledRef.current) {
+        lastScrolledRef.current = isPast;
+        setScrolled(isPast);
       }
-      setActiveSection(current);
     };
-
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    // Zero-reflow IntersectionObserver for active section highlight (replaces getBoundingClientRect loop!)
+    const ids = ["story", "celebrations", "moments", "notes", "book"];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 bg-[#FAF8F5]/94 backdrop-blur-md transition-all duration-300 border-b ${
+      className={`fixed top-0 left-0 right-0 z-40 bg-[#FAF8F5]/97 transition-[padding,border-color] duration-300 border-b ${
         scrolled
           ? "border-[#22201E]/12 py-3.5"
           : "border-[#22201E]/6 py-4 sm:py-5"
       }`}
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8 grid grid-cols-2 md:grid-cols-12 items-center">
-        {/* Left Dateline (Desktop) */}
+        {/* Left Dateline */}
         <div className="hidden md:flex md:col-span-4 items-center gap-2.5 text-[10.5px] uppercase tracking-[0.22em] text-[#6E675F]">
           <span
-            className="inline-block h-1.5 w-1.5 rotate-45"
+            className="inline-block h-1.5 w-1.5 rotate-45 transition-colors duration-500"
             style={{ backgroundColor: "var(--accent-line)" }}
           />
           <span>Kerala &bull; English &amp; മലയാളം</span>
         </div>
 
-        {/* Center Printed Masthead */}
+        {/* Center Masthead */}
         <div className="md:col-span-4 flex md:justify-center">
           <a
             id="nav-brand-home"
@@ -70,7 +84,7 @@ export function Navbar() {
           </a>
         </div>
 
-        {/* Right Editorial Index Links (No SaaS Pill Button) */}
+        {/* Right Links */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex md:col-span-4 items-center justify-end gap-6"
@@ -85,7 +99,7 @@ export function Navbar() {
                 href={item.href}
                 className={`relative text-[11.5px] uppercase tracking-[0.16em] py-1 transition-colors ${
                   isInquire
-                    ? "text-[#22201E] font-medium"
+                    ? "text-[#22201E] font-semibold"
                     : isActive
                       ? "text-[#22201E]"
                       : "text-[#6E675F] hover:text-[#22201E]"
@@ -93,7 +107,7 @@ export function Navbar() {
               >
                 <span>{item.label}</span>
                 <span
-                  className={`absolute left-0 right-0 bottom-0 h-[1px] transition-transform duration-300 origin-left ${
+                  className={`absolute left-0 right-0 bottom-0 h-[1.5px] transition-transform duration-300 origin-left ${
                     isActive || isInquire
                       ? "scale-x-100"
                       : "scale-x-0 hover:scale-x-100"
@@ -105,7 +119,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Mobile Menu Trigger */}
+        {/* Mobile Toggle */}
         <div className="flex justify-end md:hidden">
           <button
             id="nav-mobile-toggle"
@@ -120,39 +134,29 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Programme Sheet */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-hidden bg-[#FAF8F5] border-b border-[#22201E]/15"
-          >
-            <div className="px-6 py-6 flex flex-col divide-y divide-[#22201E]/10">
-              {NAV_LINKS.map((item, idx) => (
-                <a
-                  key={item.sectionId}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="py-3.5 flex items-baseline justify-between"
-                >
-                  <span className="font-editorial text-2xl text-[#22201E]">
-                    {item.label}
-                  </span>
-                  <span
-                    className="font-editorial italic text-sm"
-                    style={{ color: "var(--accent-line)" }}
-                  >
-                    0{idx + 1}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Lightweight CSS Mobile Sheet */}
+      {mobileOpen && (
+        <div className="md:hidden bg-[#FAF8F5] border-b border-[#22201E]/15 px-6 py-5 flex flex-col divide-y divide-[#22201E]/10">
+          {NAV_LINKS.map((item, idx) => (
+            <a
+              key={item.sectionId}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className="py-3 flex items-baseline justify-between"
+            >
+              <span className="font-editorial text-2xl text-[#22201E]">
+                {item.label}
+              </span>
+              <span
+                className="font-editorial italic text-sm"
+                style={{ color: "var(--accent-line)" }}
+              >
+                0{idx + 1}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
     </header>
   );
 }

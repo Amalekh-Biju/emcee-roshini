@@ -70,6 +70,7 @@ export interface BookingChipOption {
     | "Engagement"
     | "Baptism / Communion"
     | "Birthday / Private"
+    | "Anniversary / Jubilee"
     | "Corporate / Conference";
   category: CelebrationCategoryId;
   accentHex: string;
@@ -420,6 +421,12 @@ export const SITE_CONTENT = {
       {
         id: "chip-private",
         label: "Birthday / Private",
+        category: "milestones",
+        accentHex: "#C87D65",
+      },
+      {
+        id: "chip-anniversary",
+        label: "Anniversary / Jubilee",
         category: "milestones",
         accentHex: "#C87D65",
       },

@@ -1,11 +1,18 @@
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
 
 /**
- * Lightweight Native IntersectionObserver Hook (Zero JS animation overhead)
+ * 1. Native IntersectionObserver Hook
  */
-export function useNativeInView<T extends HTMLElement>(
+export function useNativeInView<T extends Element>(
   options: { once?: boolean; threshold?: number; rootMargin?: string } = {}
 ) {
   const { once = true, threshold = 0.08, rootMargin = "0px" } = options;
@@ -42,7 +49,7 @@ export function useNativeInView<T extends HTMLElement>(
 }
 
 /**
- * Reveal — Pure CSS GPU Compositor Transition (Zero Main-Thread JS Frames!)
+ * 2. Reveal — GPU-Composited Scroll Entrance
  */
 export function Reveal({
   children,
@@ -66,7 +73,7 @@ export function Reveal({
         transitionDelay: delay ? `${Math.round(delay * 1000)}ms` : undefined,
       }}
       className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform] ${
-        inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+        inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
       } ${className}`}
     >
       {children}
@@ -75,25 +82,154 @@ export function Reveal({
 }
 
 /**
- * MagneticWrapper — Lightweight CSS-first wrapper (zero global listeners, zero layout thrash)
+ * 3. ParallaxWindow — 120fps GPU Window-in-Frame Scroll Parallax
+ * Translates an oversized inner layer purely via compositor `translate3d` without React re-renders.
  */
-export function MagneticWrapper({
+export function ParallaxWindow({
   children,
-  className = "inline-block",
+  offset = 24,
+  className = "",
 }: {
   children: React.ReactNode;
-  strength?: number;
+  offset?: number;
   className?: string;
 }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [-offset, offset]);
+
   return (
-    <div className={`transition-transform duration-300 ease-out active:scale-[0.99] ${className}`}>
-      {children}
+    <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
+      <motion.div
+        style={{ y, scale: 1.1 }}
+        className="relative h-full w-full will-change-transform"
+      >
+        {children}
+      </motion.div>
     </div>
   );
 }
 
 /**
- * PluckableString — Direct DOM SVG attribute update (only runs while pointer touches the string)
+ * 4. TiltCard — Subtle 3D Perspective Hover Tilt (Local to hovered card only — zero global listeners!)
+ */
+export function TiltCard({
+  children,
+  maxTilt = 3.5,
+  className = "",
+}: {
+  children: React.ReactNode;
+  maxTilt?: number;
+  className?: string;
+}) {
+  const rotateX = useMotionValue(0);
+  const rotateY = useMotionValue(0);
+
+  const springRX = useSpring(rotateX, { stiffness: 220, damping: 22, mass: 0.2 });
+  const springRY = useSpring(rotateY, { stiffness: 220, damping: 22, mass: 0.2 });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    rotateX.set(-py * maxTilt * 2);
+    rotateY.set(px * maxTilt * 2);
+  };
+
+  const handleLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  return (
+    <motion.div
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{
+        rotateX: springRX,
+        rotateY: springRY,
+        transformPerspective: 900,
+      }}
+      className={`will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * 4b. ParallaxFloat — Multi-Depth Counter-Parallax Layer (Pure GPU translate3d, zero re-renders)
+ */
+export function ParallaxFloat({
+  children,
+  offset = -18,
+  className = "",
+}: {
+  children: React.ReactNode;
+  offset?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [-offset, offset]);
+
+  return (
+    <motion.div ref={ref} style={{ y }} className={`will-change-transform ${className}`}>
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * 4c. MagneticButton — Subtle Spring Magnetic Pull on Primary CTAs (Local pointer only — zero global listeners)
+ */
+export function MagneticButton({
+  children,
+  strength = 0.18,
+  className = "",
+}: {
+  children: React.ReactNode;
+  strength?: number;
+  className?: string;
+}) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.15 });
+  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.15 });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    x.set(dx * strength);
+    y.set(dy * strength);
+  };
+
+  const handleLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{ x: springX, y: springY }}
+      className={`inline-flex will-change-transform ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * 5. PluckableString — Interactive Harmonic Acoustic Thread
  */
 export function PluckableString({
   className = "",
@@ -159,8 +295,8 @@ export function PluckableString({
       0.06,
       Math.min(0.94, (clientX - rect.left) / rect.width)
     );
-    const rawOffset = (clientY - (rect.top + rect.height / 2)) * 1.4;
-    displacementRef.current = Math.max(-42, Math.min(42, rawOffset));
+    const rawOffset = (clientY - (rect.top + rect.height / 2)) * 1.45;
+    displacementRef.current = Math.max(-44, Math.min(44, rawOffset));
     updateCurve(displacementRef.current);
   };
 
@@ -188,22 +324,12 @@ export function PluckableString({
             d="M 0 28 Q 500 28 1000 28"
             fill="none"
             stroke="var(--accent-line)"
-            strokeWidth="1.2"
-            strokeOpacity="0.7"
+            strokeWidth="1.25"
+            strokeOpacity="0.72"
             vectorEffect="non-scaling-stroke"
           />
-          <path
-            d="M 0 24 L 0 32"
-            stroke="var(--accent-line)"
-            strokeWidth="1"
-            strokeOpacity="0.55"
-          />
-          <path
-            d="M 1000 24 L 1000 32"
-            stroke="var(--accent-line)"
-            strokeWidth="1"
-            strokeOpacity="0.55"
-          />
+          <circle cx="0" cy="28" r="2" fill="var(--accent-line)" fillOpacity="0.7" />
+          <circle cx="1000" cy="28" r="2" fill="var(--accent-line)" fillOpacity="0.7" />
         </svg>
 
         {label && (
@@ -220,7 +346,7 @@ export function PluckableString({
 }
 
 /**
- * AnimatedCounter — Clean, lightweight count-up
+ * 6. AnimatedCounter
  */
 export function AnimatedCounter({
   value,

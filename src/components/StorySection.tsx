@@ -3,7 +3,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { SITE_CONTENT } from "@/data/content";
 import { useAccent } from "@/context/AccentContext";
-import { SoundwaveDivider, CornerFlourishes } from "@/components/SvgMotifs";
+import {
+  SoundwaveDivider,
+  CornerFlourishes,
+  AnimatedMicCrest,
+  ScriptFlourishSvg,
+} from "@/components/SvgMotifs";
 import { AnimatedCounter, Reveal } from "@/components/InteractivePrimitives";
 
 type StoryLang = "en" | "ml";
@@ -31,32 +36,35 @@ export function StorySection() {
 
   return (
     <section ref={sectionRef} id="story" className="relative py-12 sm:py-16">
-      <Reveal className="mx-auto max-w-5xl px-5 sm:px-8 lg:pl-14">
-        {/* Soft Rounded Linen Invitation Card — No Harsh Dark Borders */}
-        <div className="relative rounded-[32px] sm:rounded-[40px] bg-[#F3EFEA] px-6 py-12 sm:px-14 sm:py-18 shadow-[0_14px_45px_-20px_rgba(34,32,30,0.07)]">
+      <Reveal className="mx-auto max-w-6xl px-5 sm:px-8 lg:pl-16 lg:pr-8">
+        {/* Soft Rounded-[36px] Linen Invitation Card — Aligned with All Sections */}
+        <div className="relative rounded-[32px] sm:rounded-[36px] bg-[#F3EFEA] px-6 py-12 sm:px-12 lg:px-16 sm:py-16 border border-[#22201E]/[0.05] shadow-[0_14px_45px_-20px_rgba(34,32,30,0.08)]">
           <CornerFlourishes insetClass="inset-3.5 sm:inset-5" />
 
-          {/* Top Bar: Eyebrow + Rounded [ English | മലയാളം ] Pill Toggle */}
+          {/* Top Bar: Animated Mic Crest + Eyebrow + Uniform [ English | മലയാളം ] Pill Toggle */}
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[#22201E]/[0.07]">
-            <p
-              className="text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors duration-500"
-              style={{ color: "var(--accent-line)" }}
-            >
-              {SITE_CONTENT.story.eyebrow}
-            </p>
+            <div className="inline-flex items-center gap-3">
+              <AnimatedMicCrest className="w-9 h-9 shrink-0" />
+              <p
+                className="text-[11px] uppercase tracking-[0.22em] font-semibold transition-colors duration-500"
+                style={{ color: "var(--accent-line)" }}
+              >
+                {SITE_CONTENT.story.eyebrow}
+              </p>
+            </div>
 
-            {/* Clean Rounded Pill Toggle */}
+            {/* Equal-Width Rounded Pill Toggle */}
             <div
               role="group"
               aria-label="Story Language Selector"
-              className="inline-flex self-start sm:self-auto items-center rounded-full bg-[#FAF8F5] p-1 shadow-[0_2px_10px_rgba(34,32,30,0.04)]"
+              className="grid grid-cols-2 self-start sm:self-auto rounded-full bg-[#FAF8F5] p-1 border border-[#22201E]/[0.05] shadow-[0_2px_10px_rgba(34,32,30,0.04)] min-w-[208px]"
             >
               <button
                 id="story-lang-en"
                 type="button"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-250 cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium text-center transition-all duration-250 cursor-pointer ${
                   lang === "en"
                     ? "bg-[#22201E] text-[#FAF8F5]"
                     : "text-[#6E675F] hover:text-[#22201E]"
@@ -70,7 +78,7 @@ export function StorySection() {
                 type="button"
                 onClick={() => setLang("ml")}
                 aria-pressed={lang === "ml"}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium font-ml transition-all duration-250 cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium font-ml text-center transition-all duration-250 cursor-pointer ${
                   lang === "ml"
                     ? "bg-[#22201E] text-[#FAF8F5]"
                     : "text-[#6E675F] hover:text-[#22201E]"
@@ -108,7 +116,7 @@ export function StorySection() {
             </div>
 
             <blockquote
-              className={`my-7 rounded-2xl bg-[#FAF8F5]/75 px-5 py-4 sm:px-7 sm:py-5 ${
+              className={`my-7 rounded-2xl bg-[#FAF8F5]/85 border border-[#22201E]/[0.04] px-5 py-4 sm:px-7 sm:py-5 ${
                 isMalayalam
                   ? "font-ml text-base sm:text-lg leading-[1.9]"
                   : "font-editorial italic text-2xl sm:text-[1.65rem] leading-[1.42]"
@@ -118,7 +126,7 @@ export function StorySection() {
             </blockquote>
 
             <div
-              className={`space-y-5 text-[#22201E]/88 ${
+              className={`space-y-5 text-[#22201E]/88 min-h-[250px] ${
                 isMalayalam
                   ? "font-ml text-[16px] sm:text-[17px] leading-[2.05]"
                   : "text-[16px] sm:text-[16.5px] leading-[1.85]"
@@ -134,7 +142,7 @@ export function StorySection() {
               ))}
             </div>
 
-            <div className="mt-8 text-right">
+            <div className="mt-8 flex flex-col items-end gap-1.5">
               <p
                 className={`${
                   isMalayalam
@@ -144,19 +152,23 @@ export function StorySection() {
               >
                 &mdash; {currentStory.signature}
               </p>
+              <ScriptFlourishSvg className="w-28 h-5" />
             </div>
 
             <SoundwaveDivider className="my-8" />
 
-            {/* Minimalist Stat Row (No Boxy Nested Cards) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#22201E]/10 text-center">
+            {/* 3 Equal-Height Uniform Rounded Alabaster Stat Boxes */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 auto-rows-fr gap-3.5">
               {currentStory.stats.map((stat, idx) => (
-                <div key={idx} className="py-4 sm:py-1 sm:px-4">
+                <div
+                  key={idx}
+                  className="h-full min-h-[118px] rounded-2xl bg-[#FAF8F5] border border-[#22201E]/[0.04] px-5 py-5 flex flex-col items-center justify-center text-center"
+                >
                   <p className="font-editorial text-3xl sm:text-4xl font-medium text-[#22201E]">
                     <AnimatedCounter value={stat.number} suffix={stat.suffix} />
                   </p>
                   <p
-                    className={`mt-1 text-sm font-medium text-[#22201E] ${
+                    className={`mt-1.5 text-sm font-medium text-[#22201E] ${
                       isMalayalam ? "font-ml" : ""
                     }`}
                   >

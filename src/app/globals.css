@@ -9,14 +9,14 @@ html[data-theme="weddings"] {
   --text-taupe: #6E675F;
 
   --accent-line: #C59B5F;
-  --accent-soft: rgba(197, 155, 95, 0.12);
+  --accent-soft: rgba(197, 155, 95, 0.13);
   --accent-border: rgba(197, 155, 95, 0.42);
 }
 
 html[data-theme="communion"] {
   --accent-line: #8E9AAF;
   --accent-soft: rgba(142, 154, 175, 0.14);
-  --accent-border: rgba(142, 154, 175, 0.42);
+  --accent-border: rgba(142, 154, 175, 0.44);
 }
 
 html[data-theme="milestones"] {
@@ -63,7 +63,7 @@ body {
   line-height: 1.95;
 }
 
-/* Literary Drop Cap for Emcee Story letter */
+/* Literary Drop Cap */
 .story-dropcap::first-letter {
   float: left;
   font-family: var(--font-cormorant), Georgia, serif;
@@ -73,6 +73,71 @@ body {
   padding-top: 0.2rem;
   color: var(--accent-line);
   font-weight: 500;
+}
+
+/* Hardware-accelerated SVG line-drawing animation */
+@keyframes svgDraw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.svg-draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: svgDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gentle acoustic breathing wave */
+@keyframes waveBreathe {
+  0%, 100% {
+    transform: scaleY(0.78);
+  }
+  50% {
+    transform: scaleY(1.14);
+  }
+}
+
+.wave-breathe {
+  transform-origin: center;
+  animation: waveBreathe 3.6s ease-in-out infinite;
+}
+
+/* Subtle floating ambient ornament */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Acoustic ripple pulse near microphone */
+@keyframes ripplePulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+.ripple-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripplePulse 3.2s ease-in-out infinite;
 }
 
 /* Pure CSS GPU soundbars */
@@ -90,27 +155,14 @@ body {
   animation: eqPulse 0.9s ease-in-out infinite;
 }
 
-@keyframes slowSpin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spin-slow {
-  animation: slowSpin 18s linear infinite;
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

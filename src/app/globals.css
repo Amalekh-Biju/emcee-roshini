@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+:root {
+  /* Base Invitation Palette */
+  --bg-alabaster: #FAF8F5;
+  --bg-linen: #F3EFEA;
+  --bg-linen-deep: #EAE3DA;
+  --text-charcoal: #22201E;
+  --text-taupe: #6E675F;
+  --hairline-muted: rgba(34, 32, 30, 0.1);
+
+  /* Active Dynamic Metallic Accent (smoothly shifts per celebration category) */
+  --accent-line: #C59B5F;
+  --accent-soft: rgba(197, 155, 95, 0.12);
+  --accent-border: rgba(197, 155, 95, 0.36);
+
+  /* Category Palette Reference Tokens */
+  --metallic-gold: #C59B5F;
+  --metallic-silver: #8E9AAF;
+  --metallic-rose: #C87D65;
+  --metallic-bronze: #8C6D46;
+}
+
+@theme inline {
+  --color-alabaster: var(--bg-alabaster);
+  --color-linen: var(--bg-linen);
+  --color-charcoal: var(--text-charcoal);
+  --color-taupe: var(--text-taupe);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-malayalam: var(--font-malayalam), serif;
+}
+
+/* Smooth transition whenever --accent-line shifts across sections */
+.accent-transition {
+  transition:
+    color 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: var(--bg-alabaster);
+  color: var(--text-charcoal);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-alabaster);
+  color: var(--text-charcoal);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle cotton-linen wedding stationery paper grain — never stark or flat */
+.paper-grain {
+  background-image: radial-gradient(rgba(34, 32, 30, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.paper-noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Editorial Typography Helpers */
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-ml {
+  font-family: var(--font-malayalam), var(--font-cormorant), serif;
+  line-height: 1.95;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF8F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D8D0C5;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-line);
+}
+
+/* Date input clean styling on warm ivory */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+/* Clean horizontal pill strip without scrollbar track */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

@@ -1,17 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
-import {
-  motion,
-  AnimatePresence,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Play,
-  Volume2,
-  VolumeX,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
@@ -19,179 +12,94 @@ import {
 } from "lucide-react";
 import { SITE_CONTENT, type ShowcaseItem } from "@/data/content";
 import { CornerFlourishes, InstagramIcon } from "@/components/SvgMotifs";
-import { MagneticWrapper } from "@/components/InteractivePrimitives";
+import { Reveal } from "@/components/InteractivePrimitives";
 
-const EQUALIZER_BARS = [40, 85, 55, 100, 68];
-
-function DeckCard({
+function PlateCard({
   item,
-  isExpanded,
-  onHover,
+  plateNum,
+  aspectClass,
+  delay = 0,
   onOpen,
+  className = "",
 }: {
   item: ShowcaseItem;
-  isExpanded: boolean;
-  onHover: () => void;
+  plateNum: string;
+  aspectClass: string;
+  delay?: number;
   onOpen: () => void;
+  className?: string;
 }) {
-  const [muted, setMuted] = useState(true);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  const handleEnter = () => {
-    onHover();
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  };
-
-  const handleLeave = () => {
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-  };
-
-  const toggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (videoRef.current) {
-      videoRef.current.muted = !muted;
-      setMuted(!muted);
-    } else {
-      onOpen();
-    }
-  };
-
   return (
-    <motion.div
-      id={`showcase-${item.id}`}
-      data-cursor={item.type === "reel" ? "WATCH REEL" : "INSPECT FOLIO"}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      onClick={onOpen}
-      animate={{
-        flex: isExpanded ? 1.38 : 1,
-      }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative cursor-pointer min-w-0"
-    >
-      <div className="relative h-[440px] sm:h-[500px] w-full overflow-hidden rounded-xl bg-[#EAE3DA] border border-[#22201E]/10">
-        {item.videoSrc ? (
-          <video
-            ref={videoRef}
-            src={item.videoSrc}
-            poster={item.posterSrc}
-            muted={muted}
-            loop
-            playsInline
-            className="h-full w-full object-cover"
+    <Reveal delay={delay}>
+      <figure
+        id={`showcase-${item.id}`}
+        data-cursor={item.type === "reel" ? "WATCH REEL" : "VIEW PLATE"}
+        onClick={onOpen}
+        className={`group cursor-pointer ${className}`}
+      >
+      {/* Sharp Matted Frame */}
+      <div className="bg-[#F3EFEA] p-2.5 border border-[#22201E]/10 transition-colors duration-500 group-hover:border-[#22201E]/28">
+        <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#EAE3DA]`}>
+          <Image
+            src={item.posterSrc}
+            alt={item.title}
+            fill
+            sizes="(max-width: 768px) 92vw, 400px"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
-        ) : (
-          <motion.div
-            animate={
-              isExpanded ? { scale: 1.05 } : { scale: 1.0 }
-            }
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative h-full w-full"
-          >
-            <Image
-              src={item.posterSrc}
-              alt={item.title}
-              fill
-              sizes="(max-width: 768px) 94vw, 480px"
-              className="object-cover"
-            />
-          </motion.div>
-        )}
 
-        {/* Subtle Top Metadata Bar */}
-        <div className="absolute inset-x-4 top-4 z-10 flex items-center justify-between">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#22201E]/68 backdrop-blur-md px-3 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#FAF8F5]">
-            {item.type === "reel" && (
-              <span className="flex items-end gap-[2px] h-2.5" aria-hidden="true">
-                {EQUALIZER_BARS.map((h, i) => (
-                  <motion.span
+          {/* Subtle Reel Badge (CSS-only equalizer on hover) */}
+          {item.type === "reel" && (
+            <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 bg-[#22201E]/75 backdrop-blur-sm px-2.5 py-1 text-[9.5px] uppercase tracking-[0.18em] text-[#FAF8F5]">
+                <Play className="w-2.5 h-2.5 fill-current" />
+                <span>{item.duration}</span>
+              </span>
+
+              <span
+                className="flex items-end gap-[2px] h-3 px-2 py-0.5 bg-[#22201E]/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                aria-hidden="true"
+              >
+                {[50, 95, 65, 100].map((h, i) => (
+                  <span
                     key={i}
-                    className="w-[1.5px] rounded-full"
-                    style={{ backgroundColor: item.accentHex }}
-                    animate={
-                      isExpanded
-                        ? { height: [`${h * 0.4}%`, `${h}%`, `${h * 0.55}%`] }
-                        : { height: `${h * 0.5}%` }
-                    }
-                    transition={
-                      isExpanded
-                        ? {
-                            duration: 0.65 + i * 0.1,
-                            repeat: Infinity,
-                            repeatType: "mirror",
-                          }
-                        : { duration: 0.25 }
-                    }
+                    className="w-[1.5px] eq-bar"
+                    style={{
+                      height: `${h}%`,
+                      backgroundColor: item.accentHex,
+                      animationDelay: `${i * 0.12}s`,
+                    }}
                   />
                 ))}
               </span>
-            )}
-            <span>{item.eventTag}</span>
-          </span>
-
-          {item.type === "reel" && (
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={muted ? "Open reel preview" : "Mute reel"}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#22201E]/68 backdrop-blur-md text-[#FAF8F5] hover:bg-[#22201E] transition-colors cursor-pointer"
-            >
-              {item.videoSrc && !muted ? (
-                <Volume2 className="w-3.5 h-3.5" />
-              ) : item.videoSrc ? (
-                <VolumeX className="w-3.5 h-3.5" />
-              ) : (
-                <Play className="w-3 h-3 fill-current ml-0.5" />
-              )}
-            </button>
+            </div>
           )}
         </div>
-
-        {/* Bottom Gradient & Kinetic Caption */}
-        <div className="absolute inset-x-0 bottom-0 p-5 pt-20 bg-gradient-to-t from-[#22201E]/88 via-[#22201E]/38 to-transparent text-[#FAF8F5]">
-          <p
-            className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-1"
-            style={{ color: item.accentHex }}
-          >
-            {item.locationTag}
-          </p>
-          <h3 className="font-editorial text-2xl sm:text-[1.65rem] leading-tight font-medium">
-            {item.title}
-          </h3>
-          <motion.p
-            animate={{
-              opacity: isExpanded ? 0.92 : 0.72,
-              y: isExpanded ? 0 : 2,
-            }}
-            transition={{ duration: 0.35 }}
-            className="mt-1.5 text-xs text-[#FAF8F5]/85 leading-relaxed line-clamp-2"
-          >
-            {item.subtitle}
-          </motion.p>
-        </div>
       </div>
-    </motion.div>
+
+      {/* Museum / Editorial Plate Caption Underneath */}
+      <figcaption className="mt-3.5 space-y-1 px-0.5">
+        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#6E675F]">
+          <span style={{ color: "var(--accent-line)" }}>
+            Plate {plateNum} &mdash; {item.locationTag}
+          </span>
+          <span>{item.eventTag}</span>
+        </div>
+        <h3 className="font-editorial text-2xl text-[#22201E] group-hover:underline underline-offset-4">
+          {item.title}
+        </h3>
+        <p className="text-xs text-[#6E675F] leading-relaxed">
+          {item.subtitle}
+        </p>
+      </figcaption>
+      </figure>
+    </Reveal>
   );
 }
 
 export function ShowcaseSection() {
   const { showcase, contact } = SITE_CONTENT;
-  const [expandedId, setExpandedId] = useState<string>(showcase.items[0].id);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  const wideSpreadRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: wideSpreadRef,
-    offset: ["start end", "end start"],
-  });
-  const wideParallaxY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-
-  const deckItems = showcase.items.slice(0, 3);
-  const grandStage = showcase.items[3];
 
   const closeLightbox = useCallback(() => setSelectedIndex(null), []);
   const stepLightbox = useCallback(
@@ -218,121 +126,132 @@ export function ShowcaseSection() {
   const selectedItem =
     selectedIndex !== null ? showcase.items[selectedIndex] : null;
 
+  const [reelOne, reelTwo, folioStill, grandStage] = showcase.items;
+
   return (
-    <section
-      id="moments"
-      className="relative py-24 sm:py-32 border-t border-[#22201E]/10"
-    >
+    <section id="moments" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Editorial Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-          <div className="max-w-xl space-y-2.5">
+        {/* Editorial Masthead */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-[#22201E]/12 mb-14">
+          <div>
             <p
-              className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+              className="text-[10.5px] uppercase tracking-[0.24em] font-medium mb-2.5"
               style={{ color: "var(--accent-line)" }}
             >
-              {showcase.eyebrow}
+              Moments in Motion
             </p>
-            <h2 className="font-editorial text-4xl sm:text-5xl font-medium tracking-[-0.015em] text-[#22201E] leading-[1.08]">
-              {showcase.title}
+            <h2 className="font-editorial text-4xl sm:text-6xl font-normal tracking-[-0.02em] text-[#22201E] leading-[1.02]">
+              Glimpses <em className="italic">On Stage.</em>
             </h2>
-            <p className="text-base text-[#6E675F] leading-relaxed">
-              {showcase.subtitle}
-            </p>
           </div>
 
-          <MagneticWrapper strength={0.2}>
-            <a
-              id="showcase-instagram-link"
-              href={contact.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="self-start md:self-auto inline-flex items-center gap-2.5 rounded-full bg-[#F3EFEA] hover:bg-[#EAE3DA] px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-[#22201E] border border-[#22201E]/12 transition-colors"
-            >
-              <InstagramIcon
-                className="w-3.5 h-3.5"
-                style={{ color: "var(--accent-line)" }}
-              />
-              <span>Reels on {contact.instagramHandle}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#6E675F]" />
-            </a>
-          </MagneticWrapper>
-        </div>
-
-        {/* Interactive Expanding Filmstrip Deck (Desktop Flex Accordion, Mobile Stack) */}
-        <div className="flex flex-col md:flex-row gap-5 lg:gap-6">
-          {deckItems.map((item, idx) => (
-            <DeckCard
-              key={item.id}
-              item={item}
-              isExpanded={expandedId === item.id}
-              onHover={() => setExpandedId(item.id)}
-              onOpen={() => setSelectedIndex(idx)}
+          <a
+            id="showcase-instagram-link"
+            href={contact.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group self-start md:self-auto inline-flex items-center gap-2.5 py-1.5 border-b border-[#22201E]/25 hover:border-[#22201E] text-xs uppercase tracking-[0.18em] text-[#22201E] transition-colors"
+          >
+            <InstagramIcon
+              className="w-3.5 h-3.5"
+              style={{ color: "var(--accent-line)" }}
             />
-          ))}
+            <span>Archive on {contact.instagramHandle}</span>
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
 
-        {/* Bottom Parallax Editorial Spread: Soundcheck Pavilion */}
-        <div
-          ref={wideSpreadRef}
-          id={`showcase-${grandStage.id}`}
-          data-cursor="OPEN FRAME"
-          onClick={() => setSelectedIndex(3)}
-          className="mt-10 cursor-pointer group"
-        >
-          <div className="relative mx-1 sm:mx-2">
-            <CornerFlourishes insetClass="-inset-2.5" />
-            <div className="grid grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-xl bg-[#F3EFEA] border border-[#22201E]/10">
-              <div className="lg:col-span-8 relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
-                <motion.div
-                  style={{ y: wideParallaxY, scale: 1.1 }}
-                  className="relative h-full w-full"
-                >
-                  <Image
-                    src={grandStage.posterSrc}
-                    alt={grandStage.title}
-                    fill
-                    sizes="(max-width: 1024px) 96vw, 760px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </motion.div>
-              </div>
+        {/* Staggered Asymmetric Editorial Contact Sheet */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div className="md:col-span-4">
+            <PlateCard
+              item={reelOne}
+              plateNum="I"
+              aspectClass="aspect-[9/15]"
+              delay={0}
+              onOpen={() => setSelectedIndex(0)}
+            />
+          </div>
 
-              <div className="lg:col-span-4 p-7 sm:p-9 flex flex-col justify-between space-y-6">
-                <div className="space-y-3">
-                  <p
-                    className="text-[10.5px] font-semibold uppercase tracking-[0.2em]"
-                    style={{ color: "var(--accent-line)" }}
-                  >
-                    {grandStage.eventTag} &bull; {grandStage.locationTag}
-                  </p>
-                  <h3 className="font-editorial text-3xl text-[#22201E] leading-tight">
-                    {grandStage.title}
-                  </h3>
-                  <p className="text-sm leading-[1.8] text-[#6E675F]">
-                    Roshni arrives well before guest seating to walk the floor,
-                    test wireless mic gain across the hall, and sync cues with
-                    the console engineer and lead photographer.
-                  </p>
-                </div>
+          <div className="md:col-span-4 md:mt-16">
+            <PlateCard
+              item={reelTwo}
+              plateNum="II"
+              aspectClass="aspect-[9/15]"
+              delay={0.1}
+              onOpen={() => setSelectedIndex(1)}
+            />
+          </div>
 
-                <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em]"
-                  style={{ color: "#22201E" }}
-                >
-                  <span>Inspect Stage Frame</span>
-                  <ArrowUpRight
-                    className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    style={{ color: "var(--accent-line)" }}
-                  />
-                </span>
-              </div>
+          <div className="md:col-span-4 space-y-8">
+            <PlateCard
+              item={folioStill}
+              plateNum="III"
+              aspectClass="aspect-[3/4]"
+              delay={0.18}
+              onOpen={() => setSelectedIndex(2)}
+            />
+
+            <div
+              className="border-l pl-5 py-1 space-y-2"
+              style={{ borderColor: "var(--accent-line)" }}
+            >
+              <p className="font-editorial italic text-xl leading-relaxed text-[#22201E]">
+                “Every family name is phonetic-checked ahead of time, and every
+                stage transition is walked through before the doors open.”
+              </p>
             </div>
           </div>
         </div>
+
+        {/* Wide Cinema Plate IV */}
+        <Reveal delay={0.08} className="mt-16 sm:mt-20">
+          <figure
+            id={`showcase-${grandStage.id}`}
+            data-cursor="OPEN FRAME"
+            onClick={() => setSelectedIndex(3)}
+            className="group cursor-pointer"
+          >
+          <div className="relative mx-2">
+            <CornerFlourishes insetClass="-inset-2.5" />
+            <div className="bg-[#F3EFEA] p-3 border border-[#22201E]/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-8 relative aspect-[16/9] w-full overflow-hidden bg-[#EAE3DA]">
+                <Image
+                  src={grandStage.posterSrc}
+                  alt={grandStage.title}
+                  fill
+                  sizes="(max-width: 1024px) 95vw, 760px"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+
+              <figcaption className="lg:col-span-4 p-4 sm:p-6 space-y-4">
+                <p
+                  className="text-[10px] uppercase tracking-[0.22em]"
+                  style={{ color: "var(--accent-line)" }}
+                >
+                  Plate IV &mdash; {grandStage.locationTag}
+                </p>
+                <h3 className="font-editorial text-3xl text-[#22201E] leading-tight">
+                  {grandStage.title}
+                </h3>
+                <p className="text-sm leading-[1.8] text-[#6E675F]">
+                  Arriving early for soundcheck means wireless mic gain, walk-up
+                  music cues, and spotlight angles are settled calmly before the
+                  first guest steps in.
+                </p>
+                <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#22201E] pt-1 border-b border-[#22201E]/30 pb-0.5">
+                  <span>Inspect Full Plate</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </figcaption>
+            </div>
+          </div>
+          </figure>
+        </Reveal>
       </div>
 
-      {/* Cinema Lightbox with Keyboard & Arrow Navigation */}
+      {/* Sharp Editorial Lightbox */}
       <AnimatePresence>
         {selectedItem && (
           <motion.div
@@ -340,23 +259,23 @@ export function ShowcaseSection() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeLightbox}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#22201E]/85 backdrop-blur-md p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#22201E]/88 backdrop-blur-sm p-4 sm:p-6"
           >
             <motion.div
               key={selectedItem.id}
-              initial={{ scale: 0.96, opacity: 0, y: 10 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.97, opacity: 0 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ scale: 0.97, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.98, opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-[#FAF8F5] border border-[#22201E]/15"
+              className="relative w-full max-w-3xl bg-[#FAF8F5] border border-[#22201E]/20"
             >
               <button
                 id="showcase-modal-close"
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close preview"
-                className="absolute top-3.5 right-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#FAF8F5]/90 text-[#22201E] hover:bg-[#F3EFEA] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 z-20 flex h-9 w-9 items-center justify-center bg-[#FAF8F5] text-[#22201E] border border-[#22201E]/15 hover:bg-[#F3EFEA] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -381,12 +300,12 @@ export function ShowcaseSection() {
                 <div className="sm:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
                   <div className="space-y-3">
                     <p
-                      className="text-[10px] font-semibold uppercase tracking-[0.2em]"
+                      className="text-[10px] uppercase tracking-[0.22em]"
                       style={{ color: selectedItem.accentHex }}
                     >
                       {selectedItem.eventTag} &bull; {selectedItem.locationTag}
                     </p>
-                    <h3 className="font-editorial text-2xl sm:text-3xl text-[#22201E] leading-snug">
+                    <h3 className="font-editorial text-3xl text-[#22201E] leading-snug">
                       {selectedItem.title}
                     </h3>
                     <p className="text-sm text-[#6E675F] leading-relaxed">
@@ -395,15 +314,14 @@ export function ShowcaseSection() {
                   </div>
 
                   <div className="space-y-4">
-                    {/* Prev / Next Controls */}
-                    <div className="flex items-center justify-between border-y border-[#22201E]/10 py-2.5 text-xs text-[#6E675F]">
+                    <div className="flex items-center justify-between border-y border-[#22201E]/12 py-2.5 text-xs text-[#6E675F]">
                       <button
                         type="button"
                         onClick={() => stepLightbox(-1)}
                         className="inline-flex items-center gap-1 hover:text-[#22201E] cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
-                        <span>Prev</span>
+                        <span>Previous</span>
                       </button>
                       <span className="tabular-nums text-[11px]">
                         {(selectedIndex ?? 0) + 1} / {showcase.items.length}
@@ -422,10 +340,10 @@ export function ShowcaseSection() {
                       href={selectedItem.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#22201E] text-[#FAF8F5] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] hover:bg-[#35312D] transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#22201E] text-[#FAF8F5] px-5 py-3.5 text-[11px] uppercase tracking-[0.18em] hover:bg-[#35312D] transition-colors"
                     >
                       <InstagramIcon className="w-3.5 h-3.5" />
-                      <span>View on {contact.instagramHandle}</span>
+                      <span>Watch on {contact.instagramHandle}</span>
                     </a>
                   </div>
                 </div>

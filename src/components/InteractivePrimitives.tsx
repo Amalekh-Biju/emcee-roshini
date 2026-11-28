@@ -5,20 +5,92 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useScroll,
-  useTransform,
-  useInView,
-  animate,
-  type MotionValue,
 } from "framer-motion";
 
 /**
+ * Native React 19-safe IntersectionObserver Hook
+ * Replaces Framer Motion 14's `useInView` / `whileInView` which fails to attach
+ * observers reliably on React 19.3 DOM refs.
+ */
+export function useNativeInView<T extends HTMLElement>(
+  options: { once?: boolean; threshold?: number; rootMargin?: string } = {}
+) {
+  const { once = true, threshold = 0.12, rootMargin = "0px 0px -40px 0px" } =
+    options;
+  const ref = useRef<T | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const id = requestAnimationFrame(() => setInView(true));
+      return () => cancelAnimationFrame(id);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setInView(true);
+            if (once) observer.unobserve(el);
+          } else if (!once) {
+            setInView(false);
+          }
+        }
+      },
+      { threshold, rootMargin }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [once, threshold, rootMargin]);
+
+  return { ref, inView };
+}
+
+/**
+ * Reveal — Butter-smooth GPU entrance driven by native IntersectionObserver
+ */
+export function Reveal({
+  children,
+  delay = 0,
+  yOffset = 24,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  yOffset?: number;
+  className?: string;
+}) {
+  const { ref, inView } = useNativeInView<HTMLDivElement>({
+    once: true,
+    threshold: 0.08,
+  });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: yOffset }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset }}
+      transition={{
+        duration: 0.8,
+        delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
  * 1. MagneticWrapper
- * Gives tactile weighted-paper cursor attraction to primary CTAs and controls.
  */
 export function MagneticWrapper({
   children,
-  strength = 0.26,
+  strength = 0.22,
   className = "inline-block",
 }: {
   children: React.ReactNode;
@@ -29,16 +101,14 @@ export function MagneticWrapper({
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  const springX = useSpring(x, { stiffness: 180, damping: 16, mass: 0.15 });
-  const springY = useSpring(y, { stiffness: 180, damping: 16, mass: 0.15 });
+  const springX = useSpring(x, { stiffness: 200, damping: 18, mass: 0.15 });
+  const springY = useSpring(y, { stiffness: 200, damping: 18, mass: 0.15 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * strength);
-    y.set((e.clientY - centerY) * strength);
+    x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
   };
 
   const handleMouseLeave = () => {
@@ -60,9 +130,7 @@ export function MagneticWrapper({
 }
 
 /**
- * 2. PluckableString — Live Interactive Acoustic Thread
- * Brush your cursor or finger across the metallic line and watch it bend and
- * oscillate back to rest with damped harmonic spring physics.
+ * 2. PluckableString — 1:1 Pointer-Tracking Acoustic String with Harmonic Release
  */
 export function PluckableString({
   className = "",
@@ -72,92 +140,84 @@ export function PluckableString({
   label?: string;
 }) {
   const pathRef = useRef<SVGPathElement | null>(null);
-  const progressRef = useRef(0);
+  const displacementRef = useRef(0);
   const xRatioRef = useRef(0.5);
-  const timeRef = useRef(Math.PI / 2);
+  const phaseRef = useRef(0);
   const reqIdRef = useRef<number | null>(null);
 
-  const setPath = useCallback((progress: number) => {
+  const updateCurve = useCallback((offsetY: number) => {
     if (!pathRef.current) return;
-    const width = 1000;
-    const controlX = width * xRatioRef.current;
-    const controlY = 28 + progress;
-    pathRef.current.setAttribute(
-      "d",
-      `M 0 28 Q ${controlX} ${controlY} ${width} 28`
-    );
+    const cx = 1000 * xRatioRef.current;
+    const cy = 28 + offsetY;
+    pathRef.current.setAttribute("d", `M 0 28 Q ${cx} ${cy} 1000 28`);
   }, []);
 
   useEffect(() => {
-    setPath(0);
+    updateCurve(0);
     return () => {
       if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
     };
-  }, [setPath]);
+  }, [updateCurve]);
 
-  const animateOut = useCallback(() => {
-    const step = () => {
-      const newProgress = progressRef.current * Math.sin(timeRef.current);
-      progressRef.current = progressRef.current * 0.91;
-      setPath(newProgress);
-      timeRef.current += 0.26;
+  const releaseSpring = useCallback(() => {
+    if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
+    const amplitudeStart = displacementRef.current;
+    if (Math.abs(amplitudeStart) < 1) {
+      updateCurve(0);
+      return;
+    }
+    phaseRef.current = 0;
 
-      if (Math.abs(progressRef.current) > 0.35) {
-        reqIdRef.current = requestAnimationFrame(step);
+    const tick = () => {
+      phaseRef.current += 0.34;
+      displacementRef.current *= 0.89;
+      const y = displacementRef.current * Math.cos(phaseRef.current);
+      updateCurve(y);
+
+      if (Math.abs(displacementRef.current) > 0.45) {
+        reqIdRef.current = requestAnimationFrame(tick);
       } else {
-        timeRef.current = Math.PI / 2;
-        progressRef.current = 0;
-        setPath(0);
+        displacementRef.current = 0;
+        updateCurve(0);
       }
     };
-    reqIdRef.current = requestAnimationFrame(step);
-  }, [setPath]);
+    reqIdRef.current = requestAnimationFrame(tick);
+  }, [updateCurve]);
 
-  const handleMouseEnter = () => {
+  const handlePointerMove = (
+    clientX: number,
+    clientY: number,
+    el: HTMLDivElement
+  ) => {
     if (reqIdRef.current) {
       cancelAnimationFrame(reqIdRef.current);
       reqIdRef.current = null;
     }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
     xRatioRef.current = Math.max(
-      0.08,
-      Math.min(0.92, (e.clientX - rect.left) / rect.width)
+      0.06,
+      Math.min(0.94, (clientX - rect.left) / rect.width)
     );
-    progressRef.current = Math.max(-52, Math.min(52, progressRef.current + e.movementY * 0.95));
-    setPath(progressRef.current);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    xRatioRef.current = Math.max(
-      0.1,
-      Math.min(0.9, (touch.clientX - rect.left) / rect.width)
-    );
-    const offsetY = touch.clientY - (rect.top + rect.height / 2);
-    progressRef.current = Math.max(-44, Math.min(44, offsetY * 1.2));
-    setPath(progressRef.current);
-  };
-
-  const handleRelease = () => {
-    animateOut();
+    const rawOffset = (clientY - (rect.top + rect.height / 2)) * 1.45;
+    displacementRef.current = Math.max(-46, Math.min(46, rawOffset));
+    updateCurve(displacementRef.current);
   };
 
   return (
     <div
-      data-cursor="STRUM THREAD"
-      className={`relative w-full py-3 select-none ${className}`}
+      data-cursor="PLUCK"
+      className={`relative w-full py-2 select-none ${className}`}
     >
       <div
-        onMouseEnter={handleMouseEnter}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleRelease}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleRelease}
+        onMouseMove={(e) =>
+          handlePointerMove(e.clientX, e.clientY, e.currentTarget)
+        }
+        onMouseLeave={releaseSpring}
+        onTouchMove={(e) => {
+          const t = e.touches[0];
+          if (t) handlePointerMove(t.clientX, t.clientY, e.currentTarget);
+        }}
+        onTouchEnd={releaseSpring}
         className="relative h-14 w-full flex items-center cursor-ns-resize"
       >
         <svg
@@ -170,17 +230,27 @@ export function PluckableString({
             d="M 0 28 Q 500 28 1000 28"
             fill="none"
             stroke="var(--accent-line)"
-            strokeWidth="1.35"
+            strokeWidth="1.25"
             strokeOpacity="0.72"
             vectorEffect="non-scaling-stroke"
           />
-          <circle cx="0" cy="28" r="2" fill="var(--accent-line)" fillOpacity="0.7" />
-          <circle cx="1000" cy="28" r="2" fill="var(--accent-line)" fillOpacity="0.7" />
+          <path
+            d="M 0 24 L 0 32"
+            stroke="var(--accent-line)"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
+          <path
+            d="M 1000 24 L 1000 32"
+            stroke="var(--accent-line)"
+            strokeWidth="1"
+            strokeOpacity="0.6"
+          />
         </svg>
 
         {label && (
           <span
-            className="pointer-events-none absolute right-0 -bottom-1 text-[9px] uppercase tracking-[0.24em] opacity-55"
+            className="pointer-events-none absolute right-0 bottom-0 text-[11px] italic font-editorial tracking-wide opacity-80"
             style={{ color: "var(--accent-line)" }}
           >
             {label}
@@ -192,7 +262,7 @@ export function PluckableString({
 }
 
 /**
- * 3. AnimatedCounter — Smooth Editorial Number Roll
+ * 3. AnimatedCounter — Powered by native IntersectionObserver so React 19 always triggers!
  */
 export function AnimatedCounter({
   value,
@@ -201,22 +271,34 @@ export function AnimatedCounter({
   value: number;
   suffix?: string;
 }) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const { ref, inView } = useNativeInView<HTMLSpanElement>({
+    once: true,
+    threshold: 0.05,
+    rootMargin: "0px",
+  });
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
-    if (!isInView) return;
-    const controls = animate(0, value, {
-      duration: 1.45,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (latest) => setDisplay(Math.round(latest)),
-    });
-    return () => controls.stop();
-  }, [isInView, value]);
+    if (!inView) return;
+    let stepCount = 0;
+    const totalSteps = 28;
+    const timer = setInterval(() => {
+      stepCount += 1;
+      const t = stepCount / totalSteps;
+      const eased = 1 - Math.pow(1 - t, 3);
+      if (stepCount >= totalSteps) {
+        setDisplay(value);
+        clearInterval(timer);
+      } else {
+        setDisplay(Math.max(1, Math.round(value * eased)));
+      }
+    }, 22);
+
+    return () => clearInterval(timer);
+  }, [inView, value]);
 
   return (
-    <span ref={ref} className="tabular-nums">
+    <span ref={ref} className="inline-block tabular-nums">
       {display}
       {suffix}
     </span>
@@ -224,71 +306,15 @@ export function AnimatedCounter({
 }
 
 /**
- * 4. ScrollIlluminatedQuote — Progressive Ink Illumination Linked to Scroll
- */
-function WordSpan({
-  word,
-  progress,
-  range,
-}: {
-  word: string;
-  progress: MotionValue<number>;
-  range: [number, number];
-}) {
-  const opacity = useTransform(progress, range, [0.24, 1]);
-  return (
-    <motion.span style={{ opacity }} className="inline-block mr-[0.26em]">
-      {word}
-    </motion.span>
-  );
-}
-
-export function ScrollIlluminatedQuote({
-  text,
-  className = "",
-}: {
-  text: string;
-  className?: string;
-}) {
-  const containerRef = useRef<HTMLQuoteElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.86", "end 0.45"],
-  });
-
-  const words = text.split(" ");
-
-  return (
-    <blockquote ref={containerRef} className={className}>
-      “
-      {words.map((word, idx) => {
-        const start = idx / words.length;
-        const end = Math.min(1, start + 1 / words.length + 0.08);
-        return (
-          <WordSpan
-            key={`${word}-${idx}`}
-            word={word}
-            progress={scrollYProgress}
-            range={[start, end]}
-          />
-        );
-      })}
-      ”
-    </blockquote>
-  );
-}
-
-/**
- * 5. StageCursorFollower — Contextual Studio Cursor Pill on Desktop
- * Activates smoothly whenever hovering over any element with `data-cursor="..."`.
+ * 4. StageCursorFollower — Minimal Editorial Lens on Desktop
  */
 export function StageCursorFollower() {
   const [label, setLabel] = useState<string | null>(null);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
-  const springX = useSpring(mouseX, { stiffness: 360, damping: 28, mass: 0.2 });
-  const springY = useSpring(mouseY, { stiffness: 360, damping: 28, mass: 0.2 });
+  const springX = useSpring(mouseX, { stiffness: 380, damping: 30, mass: 0.18 });
+  const springY = useSpring(mouseY, { stiffness: 380, damping: 30, mass: 0.18 });
 
   useEffect(() => {
     const media = window.matchMedia("(pointer: fine)");
@@ -318,8 +344,8 @@ export function StageCursorFollower() {
           scale: label ? 1 : 0,
           opacity: label ? 1 : 0,
         }}
-        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-full bg-[#22201E]/92 backdrop-blur-md text-[#FAF8F5] px-3.5 py-1.5 text-[9.5px] font-medium uppercase tracking-[0.2em] whitespace-nowrap shadow-sm border border-[#FAF8F5]/15"
+        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+        className="bg-[#22201E] text-[#FAF8F5] px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.22em] whitespace-nowrap"
       >
         {label}
       </motion.div>

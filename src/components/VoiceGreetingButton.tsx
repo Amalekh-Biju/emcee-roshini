@@ -2,26 +2,21 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, Pause } from "lucide-react";
+import { Play, Pause } from "lucide-react";
 import { SITE_CONTENT } from "@/data/content";
 
-const WAVE_HEIGHTS = [35, 65, 48, 88, 100, 62, 78, 95, 52, 84, 68, 42, 74, 46];
-
 /**
- * Interactive Hero Voice Cue Control
- * - Plays `greetingAudioSrc` MP3 if Roshni drops a voice note in `public/audio/`.
- * - Otherwise plays a warm, inviting Web Audio stage chime (gentle harp-like Cmaj9 chord)
- *   paired with live animated metallic gold waveform bars & her spoken greeting preview.
+ * Circular Editorial Voice Stamp + CSS GPU Soundbars
+ * Zero idle JS requestAnimationFrame loops — uses pure CSS compositor transforms when playing!
  */
-export function VoiceGreetingButton() {
+export function VoiceGreetingStamp() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const { label, playingLabel, greetingAudioSrc, transcript } =
-    SITE_CONTENT.hero.voiceGreeting;
+  const { greetingAudioSrc, transcript } = SITE_CONTENT.hero.voiceGreeting;
 
   const stopPlayback = useCallback(() => {
     if (audioElRef.current) {
@@ -56,11 +51,8 @@ export function VoiceGreetingButton() {
         audioCtxRef.current = new AudioCtx();
       }
       const ctx = audioCtxRef.current;
-      if (ctx.state === "suspended") {
-        ctx.resume();
-      }
+      if (ctx.state === "suspended") ctx.resume();
 
-      // Gentle warm acoustic stage cue arpeggio (C4, E4, G4, B4, D5)
       const notes = [261.63, 329.63, 392.0, 493.88, 587.33];
       const now = ctx.currentTime;
 
@@ -71,16 +63,16 @@ export function VoiceGreetingButton() {
         osc.frequency.setValueAtTime(freq, now + idx * 0.14);
 
         gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.14 + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 2.4);
+        gain.gain.exponentialRampToValueAtTime(0.04, now + idx * 0.14 + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 2.3);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now + idx * 0.14);
-        osc.stop(now + idx * 0.14 + 2.5);
+        osc.stop(now + idx * 0.14 + 2.4);
       });
     } catch {
-      // Gracefully continue visual waveform animation even if browser blocks Web Audio
+      // Ignore if browser audio policy blocks
     }
   }, []);
 
@@ -89,7 +81,6 @@ export function VoiceGreetingButton() {
       stopPlayback();
       return;
     }
-
     setShowTranscript(true);
     setIsPlaying(true);
 
@@ -100,86 +91,89 @@ export function VoiceGreetingButton() {
       }
       audioElRef.current.play().catch(() => {
         playWarmStageChime();
-        timerRef.current = setTimeout(() => setIsPlaying(false), 5500);
+        timerRef.current = setTimeout(() => setIsPlaying(false), 5200);
       });
     } else {
       playWarmStageChime();
-      timerRef.current = setTimeout(() => {
-        setIsPlaying(false);
-      }, 5500);
+      timerRef.current = setTimeout(() => setIsPlaying(false), 5200);
     }
   };
 
   return (
-    <div className="pt-2">
+    <div className="inline-flex flex-col items-start">
       <button
         id="hero-voice-greeting"
         type="button"
         onClick={handleToggle}
         aria-pressed={isPlaying}
-        className="group inline-flex items-center gap-3.5 rounded-full bg-[#F3EFEA]/90 hover:bg-[#EFE9E1] px-4 py-2.5 border transition-all duration-300 cursor-pointer"
-        style={{
-          borderColor: isPlaying
-            ? "var(--accent-line)"
-            : "rgba(197, 155, 95, 0.34)",
-        }}
+        className="group inline-flex items-center gap-4 py-2 text-left cursor-pointer focus:outline-none"
       >
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105"
-          style={{
-            backgroundColor: "var(--accent-soft)",
-            color: "var(--accent-line)",
-          }}
-        >
-          {isPlaying ? (
-            <Pause className="w-3.5 h-3.5" />
-          ) : (
-            <Volume2 className="w-3.5 h-3.5" />
-          )}
-        </span>
-
-        {/* Minimal 14-bar metallic gold soundwave */}
-        <span
-          className="flex items-center gap-[2.5px] h-4"
-          aria-hidden="true"
-        >
-          {WAVE_HEIGHTS.map((h, idx) => (
-            <motion.span
-              key={idx}
-              className="w-[1.5px] rounded-full"
-              style={{ backgroundColor: "var(--accent-line)" }}
-              animate={
-                isPlaying
-                  ? {
-                      height: [
-                        `${Math.max(22, h * 0.4)}%`,
-                        `${h}%`,
-                        `${Math.max(26, h * 0.55)}%`,
-                      ],
-                      opacity: [0.65, 1, 0.7],
-                    }
-                  : {
-                      height: `${Math.max(24, h * 0.48)}%`,
-                      opacity: 0.65,
-                    }
-              }
-              transition={
-                isPlaying
-                  ? {
-                      duration: 0.75 + (idx % 4) * 0.14,
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      ease: "easeInOut",
-                      delay: idx * 0.04,
-                    }
-                  : { duration: 0.3 }
-              }
+        {/* Tactile Rotating Circular Seal */}
+        <span className="relative flex h-12 w-12 items-center justify-center">
+          <svg
+            viewBox="0 0 80 80"
+            className={`absolute inset-0 h-full w-full ${
+              isPlaying ? "spin-slow" : "transition-transform duration-700 group-hover:rotate-45"
+            }`}
+          >
+            <defs>
+              <path
+                id="sealCircle"
+                d="M 40,40 m -30,0 a 30,30 0 1,1 60,0 a 30,30 0 1,1 -60,0"
+              />
+            </defs>
+            <circle
+              cx="40"
+              cy="40"
+              r="38"
+              fill="#FAF8F5"
+              stroke="var(--accent-line)"
+              strokeWidth="1"
+              strokeOpacity="0.6"
             />
-          ))}
+            <text
+              fill="#6E675F"
+              fontSize="7.2"
+              letterSpacing="2.4"
+              className="uppercase font-sans"
+            >
+              <textPath href="#sealCircle">
+                VOICE SIGNATURE • HEAR ROSHNI •
+              </textPath>
+            </text>
+          </svg>
+
+          <span
+            className="relative z-10 flex h-6 w-6 items-center justify-center"
+            style={{ color: "#22201E" }}
+          >
+            {isPlaying ? (
+              <Pause className="w-3 h-3 fill-current" />
+            ) : (
+              <Play className="w-3 h-3 fill-current ml-0.5" />
+            )}
+          </span>
         </span>
 
-        <span className="text-xs font-medium tracking-wide text-[#22201E]/85 pr-1">
-          {isPlaying ? playingLabel : label}
+        {/* Editorial Label + CSS Soundwave */}
+        <span className="flex flex-col">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#22201E] font-medium group-hover:underline underline-offset-4">
+            {isPlaying ? "Playing stage cue" : "Listen to stage greeting"}
+          </span>
+          <span className="mt-1.5 flex items-end gap-[3px] h-3" aria-hidden="true">
+            {[45, 90, 60, 100, 70, 85, 50, 95, 65, 40].map((h, i) => (
+              <span
+                key={i}
+                className={`w-[1.5px] ${isPlaying ? "eq-bar" : ""}`}
+                style={{
+                  height: `${isPlaying ? 100 : h * 0.55}%`,
+                  backgroundColor: "var(--accent-line)",
+                  animationDelay: `${i * 0.08}s`,
+                  opacity: isPlaying ? 0.95 : 0.5,
+                }}
+              />
+            ))}
+          </span>
         </span>
       </button>
 
@@ -189,8 +183,8 @@ export function VoiceGreetingButton() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 max-w-md font-editorial italic text-[17px] leading-relaxed text-[#6E675F] pl-3 border-l"
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-2 max-w-md font-editorial italic text-lg leading-relaxed text-[#6E675F] pl-3.5 border-l"
             style={{ borderColor: "var(--accent-line)" }}
           >
             {transcript}

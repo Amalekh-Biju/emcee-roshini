@@ -5,10 +5,9 @@ import React, {
   useContext,
   useState,
   useEffect,
-  useRef,
   useCallback,
+  useRef,
 } from "react";
-import { animate } from "framer-motion";
 import {
   SITE_CONTENT,
   type CelebrationCategoryId,
@@ -40,28 +39,15 @@ export function AccentProvider({ children }: { children: React.ReactNode }) {
   const [selectedBookingChip, setSelectedBookingChipState] =
     useState<BookingChipOption["label"]>("Wedding");
 
-  const currentHexRef = useRef<string>(CATEGORY_MAP.weddings.accentHex);
+  const scrollLockUntilRef = useRef<number>(0);
 
+  // Sync data-theme attribute once per change — native CSS @property interpolates --accent-line smoothly with zero JS rAF thrashing
   useEffect(() => {
-    const target = CATEGORY_MAP[activeCategory];
-    const root = document.documentElement;
-
-    root.style.setProperty("--accent-soft", target.accentSoftRgba);
-    root.style.setProperty("--accent-border", target.accentBorderRgba);
-
-    const controls = animate(currentHexRef.current, target.accentHex, {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latestColor) => {
-        currentHexRef.current = latestColor;
-        root.style.setProperty("--accent-line", latestColor);
-      },
-    });
-
-    return () => controls.stop();
+    document.documentElement.dataset.theme = activeCategory;
   }, [activeCategory]);
 
   const setActiveCategory = useCallback((category: CelebrationCategoryId) => {
+    if (Date.now() < scrollLockUntilRef.current) return;
     setActiveCategoryState(category);
   }, []);
 
@@ -70,6 +56,7 @@ export function AccentProvider({ children }: { children: React.ReactNode }) {
       setSelectedBookingChipState(chip);
       const found = SITE_CONTENT.booking.chips.find((c) => c.label === chip);
       if (found) {
+        scrollLockUntilRef.current = Date.now() + 900;
         setActiveCategoryState(found.category);
       }
     },
@@ -78,6 +65,7 @@ export function AccentProvider({ children }: { children: React.ReactNode }) {
 
   const inquireForCategory = useCallback((category: CelebrationCategoryId) => {
     const cat = CATEGORY_MAP[category];
+    scrollLockUntilRef.current = Date.now() + 1100;
     setActiveCategoryState(category);
     setSelectedBookingChipState(cat.bookingChipLabel);
     const el = document.getElementById("book");

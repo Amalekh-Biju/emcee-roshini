@@ -2,15 +2,14 @@
  * ============================================================================
  * EMCEE ROSHNI — SINGLE SOURCE OF TRUTH (POST-SURPRISE HANDOFF FILE)
  * ============================================================================
- * Updating this website takes under two minutes:
- * 1. Event Count: Change `eventsHostedCount` below (e.g., "75+") and it updates
- *    across the Hero eyebrow and Story stat bar automatically.
- * 2. Photos & Reels: Drop new `.jpg`/`.webp` photos into `public/images/` or
- *    `.mp4` vertical Reels into `public/videos/` and update paths below.
- * 3. Voice Greeting: Drop a short voice clip at `public/audio/greeting.mp3`
- *    and set `greetingAudioSrc: "/audio/greeting.mp3"`.
- * 4. WhatsApp Direct Booking: Add Roshni's number with country code (digits only,
- *    e.g., "9198XXXXXXXX") in `contact.whatsappNumber` to enable instant WhatsApp!
+ * Quick Handoff Edits:
+ * 1. Event Count: Update `eventsHostedNumber` (65) & `eventsHostedSuffix` ("+").
+ * 2. Photos & Reels: Drop `.jpg`/`.webp` files into `public/images/` or `.mp4`
+ *    vertical Reels into `public/videos/` and update the paths below.
+ * 3. Voice Greeting: Drop an audio clip at `public/audio/greeting.mp3` and set
+ *    `greetingAudioSrc: "/audio/greeting.mp3"`.
+ * 4. Direct WhatsApp: Add Roshni's number with country code (digits only, e.g.
+ *    "9198XXXXXXXX") in `contact.whatsappNumber`.
  * ============================================================================
  */
 
@@ -20,8 +19,15 @@ export type CelebrationCategoryId =
   | "milestones"
   | "corporate";
 
+export interface CueItem {
+  code: string;
+  title: string;
+  detail: string;
+}
+
 export interface CelebrationCategory {
   id: CelebrationCategoryId;
+  roman: string;
   shortLabel: string;
   title: string;
   malayalamSubtitle: string;
@@ -31,10 +37,10 @@ export interface CelebrationCategory {
   accentBorderRgba: string;
   bookingChipLabel: BookingChipOption["label"];
   description: string;
-  signatureMoments: string[];
+  cues: CueItem[];
   image: string;
   imageAlt: string;
-  captionNote: string;
+  venueAtmosphere: string;
 }
 
 export interface ShowcaseItem {
@@ -43,10 +49,11 @@ export interface ShowcaseItem {
   aspect: "vertical" | "portrait" | "landscape";
   title: string;
   subtitle: string;
+  locationTag: string;
   eventTag: string;
   accentHex: string;
   posterSrc: string;
-  /** Optional MP4 path in `public/videos/...` — when set, plays real video muted on hover/scroll & unmutes on tap */
+  /** Optional MP4 path in `public/videos/...` — autoplays muted on hover & toggles audio on tap */
   videoSrc?: string;
   duration?: string;
   instagramUrl: string;
@@ -58,6 +65,7 @@ export interface ClientNote {
   author: string;
   celebration: string;
   location: string;
+  guestCount: string;
   category: CelebrationCategoryId;
   accentHex: string;
 }
@@ -79,10 +87,11 @@ export const SITE_CONTENT = {
     name: "Emcee Roshni",
     fullName: "Roshni Karimpani",
     tagline: "Your Trusted Voice for Special Moments",
-    eventsHostedCount: "65+",
-    languagesCount: "2 Languages",
-    tailoredScriptsStat: "100%",
-    locationBase: "Kerala, India • Available Across India & Beyond",
+    eventsHostedNumber: 65,
+    eventsHostedSuffix: "+",
+    languagesNumber: 2,
+    tailoredNumber: 100,
+    locationBase: "Based in Kerala • Hosting Across India",
   },
 
   contact: {
@@ -92,94 +101,123 @@ export const SITE_CONTENT = {
     instagramUrl: "https://www.instagram.com/emcee.roshni/",
     instagramDmUrl: "https://ig.me/m/emcee.roshni",
     /**
-     * Optional: Add Roshni's WhatsApp number with country code (digits only, no '+'),
-     * e.g. "919876543210". When set, the primary WhatsApp button opens a pre-filled
-     * chat directly. When empty, visitors can send via Email or copy & open @emcee.roshni DM!
+     * Optional: Add Roshni's WhatsApp number with country code (digits only),
+     * e.g. "919876543210". When set, the secondary booking CTA opens WhatsApp directly.
      */
     whatsappNumber: "",
   },
 
   hero: {
-    eyebrowPrefix: "PROFESSIONAL EMCEE",
+    eyebrowPrefix: "STAGE HOST & ANCHOR",
     eyebrowSuffix: "CELEBRATIONS HOSTED",
-    headline: "Your Trusted Voice for Special Moments.",
-    poeticSubheadline: "Turning cherished gatherings into shared, unscripted joy.",
+    headlineLines: ["Your Trusted Voice", "for Special Moments."],
+    subheadline: "Calm backstage. Warm on the mic. Fluent in the room.",
     description:
-      "Charming, dynamic, and effortlessly warm on stage—weaving heartfelt Malayalam and articulate English to make every wedding, sacred milestone, and formal gathering feel deeply personal.",
-    primaryCta: "Book Roshni for Your Date",
+      "From 600-guest wedding receptions to intimate family blessings and auditorium stages, Roshni hosts in natural English and Malayalam so every generation in the hall feels genuinely included.",
+    primaryCta: "Hold Your Date",
     secondaryCta: "Watch Stage Moments",
     portraitSrc: "/images/hero-roshni.jpg",
     portraitAlt:
-      "Emcee Roshni smiling warmly on a candlelit floral stage with microphone in hand",
-    portraitCaption: "Live on stage • Reception & Milestone Hosting",
+      "Emcee Roshni smiling on stage with a handheld microphone",
+    portraitCaption: "Kerala • Live Stage & Reception Hosting",
     voiceGreeting: {
-      label: "Tap to hear Roshni’s stage cue",
-      playingLabel: "Playing stage greeting cue…",
-      /** Set e.g. "/audio/roshni-greeting.mp3" once Roshni shares a 10s voice note! */
+      label: "Hear Roshni’s opening cue",
+      playingLabel: "Playing live cue preview…",
       greetingAudioSrc: "",
       transcript:
-        "“Good evening & namaskaram everyone — I’m Roshni. Tonight isn’t just an event on a calendar; it’s a room full of the people who matter most…”",
+        "“Good evening, namaskaram everyone — I’m Roshni. Settle in, grab a seat near your favourite people, and let’s celebrate tonight properly.”",
     },
   },
 
   story: {
-    sectionLabel: "THE HEART • BEHIND THE MICROPHONE",
+    sectionLabel: "01 / MY STORY",
     en: {
       title: "My Emcee Story",
-      subtitle: "From trembling college stages to 65+ unforgettable celebrations.",
+      subtitle: "From nervous college mics to 65+ stages across Kerala.",
       leadQuote:
-        "“I realised early on that an emcee’s real gift isn’t commanding a spotlight—it’s helping an entire room feel at home together.”",
-      paragraphs: [
-        "My journey behind the microphone didn’t begin on grand floral stages. It started in quiet college auditoriums and youth fellowship halls—holding cue cards with slightly trembling hands, whispering a small prayer before stepping into the light, and wondering if my voice could carry the warmth I felt inside.",
-        "What changed everything was the gentle encouragement of mentors, friends, and family who saw a spark before I fully trusted it myself. With faith anchoring my nerves and every small stage teaching me how to truly listen to a room, hesitation slowly turned into pure, unmistakable joy.",
-        "Over 65 celebrations later—across joyful wedding receptions, sacred Holy Communions, milestone birthdays, and vibrant youth conferences—no two scripts in my folder have ever been the same. Whether welcoming grandparents in tender Malayalam or leading a lively couple game in crisp English, my promise remains simple: to honour your story as carefully as if it were my own family’s.",
+        "Hosting was never about having the loudest voice in the hall. It is about making five hundred strangers feel like they are sitting around the same living room.",
+      chapters: [
+        {
+          marker: "The First Mic",
+          heading: "Trembling cue cards on campus",
+          body: "My first stages were college auditoriums and youth fellowship gatherings. I still remember standing behind the side curtain, checking my notes three times, saying a quiet prayer before walking out to the podium.",
+        },
+        {
+          marker: "Finding Steady Ground",
+          heading: "Encouragement that outlasted the nerves",
+          body: "Mentors, friends, and family kept nudging me back toward the microphone long before I felt ready. Stage by stage, I stopped worrying about sounding ‘perfect’ and started paying attention to the faces in front of me—when to crack a light joke, when to pause, and when to step out of the way so a moment could breathe.",
+        },
+        {
+          marker: "65+ Celebrations Later",
+          heading: "Every script written on a blank page",
+          body: "Today, whether it is a wedding reception in Kochi, a First Holy Communion lunch in Kottayam, or a packed youth conference, I write every run-of-show from scratch. Moving naturally between Malayalam and English means grandparents, college cousins, and formal dignitaries all feel spoken to—not spoken at.",
+        },
       ],
-      signature: "With warmth & gratitude, Roshni",
+      signature: "Roshni Karimpani",
+      signatureRole: "Stage Host • English & Malayalam",
       stats: [
         {
-          value: "65+",
-          label: "Events Hosted",
-          detail: "Intimate soirées to 800+ guest stages",
+          number: 65,
+          suffix: "+",
+          label: "Stages Hosted",
+          detail: "Weddings, family milestones & conventions",
         },
         {
-          value: "2 Languages",
-          label: "English & Malayalam",
-          detail: "Effortless bilingual warmth & flow",
+          number: 2,
+          suffix: "",
+          label: "Languages",
+          detail: "Fluent English & conversational Malayalam",
         },
         {
-          value: "100%",
-          label: "Tailored Scripts",
-          detail: "Written fresh around your story",
+          number: 100,
+          suffix: "%",
+          label: "Custom Run-of-Show",
+          detail: "No recycled templates or stiff filler",
         },
       ],
     },
     ml: {
       title: "എൻ്റെ Emcee കഥ",
-      subtitle:
-        "ചെറിയ കലാലയ വേദികളിൽ തുടങ്ങി, ഇന്ന് 65-ലധികം പ്രിയപ്പെട്ട ആഘോഷങ്ങളുടെ ശബ്ദമായി.",
+      subtitle: "കോളേജ് വേദികളിലെ ചെറിയ തുടക്കം മുതൽ 65-ലധികം ആഘോഷങ്ങൾ വരെ.",
       leadQuote:
-        "“ഒരു നല്ല അവതാരകയുടെ സാന്നിധ്യം വേദിയിൽ തിളങ്ങുന്നതിലല്ല, മറിച്ച് അവിടെ ഒത്തുകൂടിയ ഓരോരുത്തരെയും ഒരേ കുടുംബമായി ചേർത്തുനിർത്തുന്നതിലാണ്.”",
-      paragraphs: [
-        "വലിയ പൂക്കൾ കൊണ്ടലങ്കരിച്ച വേദികളിലായിരുന്നില്ല എൻ്റെ തുടക്കം. കോളേജ് ഓഡിറ്റോറിയങ്ങളിലും യൂത്ത് മീറ്റിംഗുകളിലും ചെറിയൊരു നെഞ്ചിടിപ്പോടെ മൈക്ക് കയ്യിലെടുക്കുമ്പോൾ, ചെറിയൊരു പ്രാർത്ഥനയോടെയാണ് ഞാൻ ഓരോ വാക്കും തുടങ്ങിയിരുന്നത്.",
-        "എന്നിലെ ശബ്ദത്തെ എന്നെക്കാൾ മുൻപേ തിരിച്ചറിഞ്ഞ അധ്യാപകരുടെയും സുഹൃത്തുക്കളുടെയും കുടുംബത്തിൻ്റെയും പ്രോത്സാഹനവും ദൈവകൃപയുമാണ് ആ ഭയത്തെ ആത്മവിശ്വാസമാക്കി മാറ്റിയത്. ഓരോ ചെറിയ വേദിയും എനിക്ക് പഠിപ്പിച്ചു തന്നത് സദസ്സിനോട് സംസാരിക്കാനല്ല, അവരുടെ സന്തോഷത്തിൽ ഒരാളായി മാറാനാണ്.",
-        "ഇന്ന് 65-ലധികം വേദികൾ പിന്നിടുമ്പോൾ—വിവാഹ വേദികൾ മുതൽ വിശുദ്ധ കുർബാന സ്വീകരണങ്ങളും ജന്മദിനങ്ങളും വലിയ കോൺഫറൻസുകളും വരെ—ഓരോ പരിപാടിക്കും വേണ്ടി ഞാൻ പ്രത്യേകം സ്ക്രിപ്റ്റുകൾ തയ്യാറാക്കുന്നു. മലയാളത്തിൻ്റെ സ്നേഹവും ഇംഗ്ലീഷിൻ്റെ ഒഴുക്കും ചേർത്ത്, നിങ്ങളുടെ പ്രിയപ്പെട്ട നിമിഷങ്ങളെ എന്നും ഓർമ്മയിൽ തങ്ങിനിൽക്കുന്ന ഒരാഘോഷമാക്കാൻ എനിക്ക് സന്തോഷമേയുള്ളൂ.",
+        "വേദിയിൽ ഏറ്റവും ഉച്ചത്തിൽ സംസാരിക്കുന്നതല്ല ഒരു അവതാരകയുടെ മികവ്; അവിടെ എത്തിയ നൂറുകണക്കിന് ആളുകളെ ഒരേ വീട്ടിലെ അംഗങ്ങളെപ്പോലെ ചേർത്തുനിർത്തുന്നതാണ്.",
+      chapters: [
+        {
+          marker: "ആദ്യ മൈക്ക്",
+          heading: "കലാലയ വേദികളിലെ തുടക്കം",
+          body: "വലിയ അലങ്കാര വേദികളിലായിരുന്നില്ല എൻ്റെ തുടക്കം. കോളേജ് ഓഡിറ്റോറിയങ്ങളിലും യൂത്ത് മീറ്റിംഗുകളിലും ചെറിയൊരു നെഞ്ചിടിപ്പോടെ മൈക്ക് കയ്യിലെടുക്കുമ്പോൾ, മനസ്സിൽ ചെറിയൊരു പ്രാർത്ഥനയോടെയാണ് ഞാൻ വേദിയിലേക്ക് നടന്നിരുന്നത്.",
+        },
+        {
+          marker: "ആത്മവിശ്വാസത്തിലേക്ക്",
+          heading: "പ്രോത്സാഹനവും ദൈവകൃപയും",
+          body: "എനിക്ക് എന്നെത്തന്നെ വിശ്വാസമാകുന്നതിന് മുൻപേ എന്നിലെ ശബ്ദത്തെ തിരിച്ചറിഞ്ഞത് അധ്യാപകരും സുഹൃത്തുക്കളും കുടുംബവുമായിരുന്നു. തെറ്റാതെ വായിക്കുക എന്നതിനപ്പുറം, മുൻപിലിരിക്കുന്നവരുടെ സന്തോഷത്തിനൊപ്പം സഞ്ചരിക്കാനാണ് ഓരോ വേദിയും എന്നെ പഠിപ്പിച്ചത്.",
+        },
+        {
+          marker: "65+ വേദികൾക്ക് ഇപ്പുറം",
+          heading: "ഓരോ ആഘോഷത്തിനും സ്വന്തം തിരക്കഥ",
+          body: "വിവാഹ സൽക്കാരങ്ങളും ആദ്യകുർബാന വേദികളും ജന്മദിനങ്ങളും വലിയ കോൺഫറൻസുകളുമെല്ലാം ചേർന്ന് 65-ലധികം വേദികൾ പിന്നിട്ടു. മലയാളത്തിൻ്റെ തനിമയും ഇംഗ്ലീഷിൻ്റെ ഒഴുക്കും ചേർത്ത്, മുതിർന്നവർക്കും കുട്ടികൾക്കും ഒരുപോലെ ആസ്വദിക്കാവുന്ന രീതിയിൽ ഓരോ പരിപാടിയും ഞാൻ പുതുതായി എഴുതിയൊരുക്കുന്നു.",
+        },
       ],
-      signature: "ഹൃദയം നിറഞ്ഞ സ്നേഹത്തോടെ, റോഷ്നി",
+      signature: "റോഷ്നി കരിമ്പാനി",
+      signatureRole: "അവതാരക • ഇംഗ്ലീഷ് & മലയാളം",
       stats: [
         {
-          value: "65+",
+          number: 65,
+          suffix: "+",
           label: "ആഘോഷ വേദികൾ",
-          detail: "കുടുംബ സംഗമങ്ങൾ മുതൽ വലിയ സദസ്സുകൾ വരെ",
+          detail: "വിവാഹങ്ങൾ, കുടുംബ സംഗമങ്ങൾ, കോൺഫറൻസുകൾ",
         },
         {
-          value: "2 ഭാഷകൾ",
-          label: "ഇംഗ്ലീഷ് & മലയാളം",
-          detail: "ഹൃദ്യമായ ശൈലിയും തനിമയാർന്ന ഒഴുക്കും",
+          number: 2,
+          suffix: "",
+          label: "ഭാഷകൾ",
+          detail: "മലയാളത്തിലും ഇംഗ്ലീഷിലും തനിമയാർന്ന അവതരണം",
         },
         {
-          value: "100%",
+          number: 100,
+          suffix: "%",
           label: "വ്യക്തിഗത സ്ക്രിപ്റ്റുകൾ",
-          detail: "ഓരോ ആഘോഷത്തിനും പ്രത്യേകം തയ്യാറാക്കുന്നവ",
+          detail: "ഓരോ കുടുംബത്തിനും വേണ്ടി പ്രത്യേകം തയ്യാറാക്കുന്നവ",
         },
       ],
     },
@@ -188,6 +226,7 @@ export const SITE_CONTENT = {
   celebrations: [
     {
       id: "weddings",
+      roman: "I",
       shortLabel: "Weddings & Engagements",
       title: "Weddings & Betrothal Receptions",
       malayalamSubtitle: "വിവാഹം • മനസ്സമ്മതം",
@@ -197,20 +236,32 @@ export const SITE_CONTENT = {
       accentBorderRgba: "rgba(197, 155, 95, 0.38)",
       bookingChipLabel: "Wedding",
       description:
-        "From the hush before the couple’s grand entry to the laughter of interactive stage games, Roshni balances timeless grace with infectious celebratory energy—keeping timelines effortless so both families can simply savour the evening.",
-      signatureMoments: [
-        "Warm bilingual family welcomes & grand couple entries",
-        "Playful, unforced couple prompts (including her crowd-favourite ‘Serenade the Groom’ cue)",
-        "Cake cutting, champagne toasts, bouquet toss & curated family photo flow",
-        "Calm backstage coordination with photographers, musicians & planners",
+        "Receptions move fast—couples barely get a breath between entries, cake cutting, and family portraits. Roshni keeps the evening unhurried and joyful while quietly syncing every cue with your photo and sound teams.",
+      cues: [
+        {
+          code: "CUE 01",
+          title: "Grand Entry & Family Welcome",
+          detail: "Setting the room’s energy in warm English & Malayalam",
+        },
+        {
+          code: "CUE 02",
+          title: "Interactive Couple Moments",
+          detail: "Lighthearted crowd favourites like ‘Serenade the Groom’—never awkward",
+        },
+        {
+          code: "CUE 03",
+          title: "Toasts, Cake & Portrait Flow",
+          detail: "Keeping 500+ guest photo lines moving smoothly with a smile",
+        },
       ],
       image: "/images/celebration-wedding.jpg",
       imageAlt:
-        "Emcee Roshni hosting an interactive couple moment on a floral wedding reception stage",
-      captionNote: "Champagne Gold Cue • Receptions, Ring Exchanges & Sangeet Soirées",
+        "Emcee Roshni laughing with bride and groom on a floral reception stage",
+      venueAtmosphere: "Evening Receptions • Ring Exchanges • Sangeet",
     },
     {
       id: "communion",
+      roman: "II",
       shortLabel: "Baptisms & Communion",
       title: "Holy Communion & Baptisms",
       malayalamSubtitle: "ആദ്യകുർബാന • മാമോദീസ",
@@ -220,45 +271,69 @@ export const SITE_CONTENT = {
       accentBorderRgba: "rgba(142, 154, 175, 0.42)",
       bookingChipLabel: "Baptism / Communion",
       description:
-        "Sacred family milestones deserve a gentle, unhurried touch. Roshni brings poised reverence for faith traditions alongside warm, affectionate storytelling that connects grandparents, godparents, cousins, and little ones.",
-      signatureMoments: [
-        "Graceful prayerful openings & candle/cake blessing introductions",
-        "Heartfelt tributes honouring parents, godparents & elders in Malayalam & English",
-        "Lighthearted, child-friendly moments that help young celebrants shine without stage pressure",
-        "Smooth luncheon & family portrait coordination with zero rush",
+        "Sacred family mornings call for grace without stiffness. Roshni honours church and family traditions while making sure grandparents, godparents, and shy young celebrants feel relaxed on stage.",
+      cues: [
+        {
+          code: "CUE 01",
+          title: "Graceful Opening & Blessing",
+          detail: "Respectful introductions for prayers, candle lighting & cake cutting",
+        },
+        {
+          code: "CUE 02",
+          title: "Honouring Elders & Godparents",
+          detail: "Thoughtful bilingual tributes for parents and extended family",
+        },
+        {
+          code: "CUE 03",
+          title: "Unhurried Family Luncheon",
+          detail: "Gentle stage pacing that lets relatives catch up comfortably",
+        },
       ],
       image: "/images/celebration-communion.jpg",
       imageAlt:
-        "Emcee Roshni welcoming a multi-generational family at a sunlit Holy Communion reception",
-      captionNote: "Warm Silver Cue • First Holy Communions, Baptisms & Dedications",
+        "Emcee Roshni welcoming a multi-generational Kerala family at a Holy Communion reception",
+      venueAtmosphere: "First Holy Communions • Baptisms • Naming Luncheons",
     },
     {
       id: "milestones",
+      roman: "III",
       shortLabel: "Milestones & Parties",
-      title: "Birthdays, Anniversaries & Baby Showers",
+      title: "Birthdays, Anniversaries & Showers",
       malayalamSubtitle: "ജന്മദിനം • വിവാഹവാർഷികം",
-      metallicName: "Rose Gold & Terracotta",
+      metallicName: "Rose Gold",
       accentHex: "#C87D65",
       accentSoftRgba: "rgba(200, 125, 101, 0.13)",
       accentBorderRgba: "rgba(200, 125, 101, 0.40)",
       bookingChipLabel: "Birthday / Private",
       description:
-        "Intimate celebrations thrive on personal stories and spontaneous laughter. Roshni turns private garden dinners and banquet halls into cosy, interactive rooms where everyone feels part of the inner circle.",
-      signatureMoments: [
-        "Custom trivia & memory-lane games tailored around the guest of honour",
-        "25th & 50th wedding anniversary storytelling & family toast curation",
-        "Joyful first-birthday & baby-shower interactive crowd prompts",
-        "Warm, conversational energy—never loud or scripted-sounding",
+        "Private soirées shine when guests actually talk and laugh together. Roshni builds playful trivia and real family stories around the guest of honour—keeping the mic conversational, never club-loud.",
+      cues: [
+        {
+          code: "CUE 01",
+          title: "Story-Led Introductions",
+          detail: "Personal anecdotes gathered from close family ahead of the party",
+        },
+        {
+          code: "CUE 02",
+          title: "Room-Wide Games & Trivia",
+          detail: "Interactive rounds tailored for 1st birthdays, baby showers & 25th/50th jubilees",
+        },
+        {
+          code: "CUE 03",
+          title: "Open-Mic Family Toasts",
+          detail: "Drawing out sweet, unscripted words from friends and siblings",
+        },
       ],
       image: "/images/celebration-milestone.jpg",
       imageAlt:
-        "Emcee Roshni hosting an outdoor golden-hour milestone anniversary celebration under string lights",
-      captionNote: "Rose Gold Cue • Milestone Birthdays, Silver/Golden Jubilees & Showers",
+        "Emcee Roshni hosting an outdoor golden-hour anniversary celebration",
+      venueAtmosphere: "Silver & Golden Jubilees • 1st Birthdays • Baby Showers",
     },
     {
       id: "corporate",
+      roman: "IV",
       shortLabel: "Conferences & Youth",
-      title: "Corporate Launches & Youth Conferences",
+      title: "Corporate Launches & Youth Conventions",
       malayalamSubtitle: "കോൺഫറൻസുകൾ • യുവജന സംഗമങ്ങൾ",
       metallicName: "Antique Bronze",
       accentHex: "#8C6D46",
@@ -266,32 +341,44 @@ export const SITE_CONTENT = {
       accentBorderRgba: "rgba(140, 109, 70, 0.40)",
       bookingChipLabel: "Corporate / Conference",
       description:
-        "Born out of campus and youth convention stages, Roshni commands formal auditoriums with crisp diction, sharp timing, and dynamic presence—bridging keynote gravitas with genuine audience vitality.",
-      signatureMoments: [
-        "Articulate keynote speaker introductions, awards & ceremonial protocols",
-        "High-spirit icebreakers & crowd engagement for youth conventions & college fests",
-        "Brand launches, inaugurations & moderated fireside conversations",
-        "Composed real-time adaptability when live schedules shift",
+        "Auditorium stages demand punctuality, clear diction, and quick thinking when schedules shift backstage. Roshni brings crisp formal command paired with lively audience rapport.",
+      cues: [
+        {
+          code: "CUE 01",
+          title: "Protocol & Keynote Introductions",
+          detail: "Accurate titles, composed pacing & clean stage handoffs",
+        },
+        {
+          code: "CUE 02",
+          title: "High-Energy Crowd Reset",
+          detail: "Sharp, intelligent icebreakers that wake up post-lunch auditoriums",
+        },
+        {
+          code: "CUE 03",
+          title: "Live Schedule Adaptability",
+          detail: "Calmly bridging unexpected AV or speaker delays without dead air",
+        },
       ],
       image: "/images/celebration-corporate.jpg",
       imageAlt:
-        "Emcee Roshni speaking articulately on a modern conference and launch auditorium stage",
-      captionNote: "Antique Bronze Cue • Summits, Brand Launches & Youth Gatherings",
+        "Emcee Roshni speaking on a modern conference auditorium stage",
+      venueAtmosphere: "Summits • Brand Launches • College & Youth Conventions",
     },
   ] satisfies CelebrationCategory[],
 
   showcase: {
-    eyebrow: "STAGE SHOWCASE • MOMENTS IN MOTION",
-    title: "Glimpses From the Stage",
+    eyebrow: "03 / MOMENTS IN MOTION",
+    title: "Live From the Stage",
     subtitle:
-      "Live microphone energy, handwritten run-of-show folios, and the rooms that came alive together.",
+      "Vertical reels, cue-card folios, and the split-second reactions you cannot script.",
     items: [
       {
         id: "reel-serenade",
         type: "reel",
         aspect: "vertical",
-        title: "“Serenade the Groom” — Live Couple Cue",
-        subtitle: "Unscripted laughter when the mic turns to the bride & groom",
+        title: "“Serenade the Groom”",
+        subtitle: "When the mic turns to the couple and the whole front row loses it",
+        locationTag: "Kochi",
         eventTag: "Engagement Reel • 0:28",
         accentHex: "#C59B5F",
         posterSrc: "/images/reel-serenade-game.jpg",
@@ -299,22 +386,12 @@ export const SITE_CONTENT = {
         instagramUrl: "https://www.instagram.com/emcee.roshni/",
       },
       {
-        id: "still-script",
-        type: "still",
-        aspect: "portrait",
-        title: "Every Celebration Written From Scratch",
-        subtitle: "Custom linen script folio, cue cards & family pronunciation notes",
-        eventTag: "Behind the Scenes",
-        accentHex: "#C59B5F",
-        posterSrc: "/images/showcase-script-folder.jpg",
-        instagramUrl: "https://www.instagram.com/emcee.roshni/",
-      },
-      {
         id: "reel-crowd",
         type: "reel",
         aspect: "vertical",
-        title: "Keeping 600 Guests Smiling as One Room",
-        subtitle: "Effortless Malayalam & English crowd interaction",
+        title: "600 Guests, One Room",
+        subtitle: "Switching effortlessly between Malayalam and English mid-laugh",
+        locationTag: "Thrissur",
         eventTag: "Reception Reel • 0:34",
         accentHex: "#C87D65",
         posterSrc: "/images/reel-crowd-energy.jpg",
@@ -322,12 +399,25 @@ export const SITE_CONTENT = {
         instagramUrl: "https://www.instagram.com/emcee.roshni/",
       },
       {
+        id: "still-script",
+        type: "still",
+        aspect: "portrait",
+        title: "The Linen Cue Folio",
+        subtitle: "Phonetic family name checks, music cues & margin notes before doors open",
+        locationTag: "Backstage",
+        eventTag: "Stage Craft",
+        accentHex: "#C59B5F",
+        posterSrc: "/images/showcase-script-folder.jpg",
+        instagramUrl: "https://www.instagram.com/emcee.roshni/",
+      },
+      {
         id: "still-grand-stage",
         type: "still",
         aspect: "landscape",
-        title: "Before the Doors Open: Soundcheck & Calm",
-        subtitle: "Arriving early to align lighting cues, audio levels & stage flow",
-        eventTag: "Reception Pavilion",
+        title: "45 Minutes Before Guests Arrive",
+        subtitle: "Early soundcheck, mic gain test, and lighting cue walkthrough",
+        locationTag: "Kottayam",
+        eventTag: "Soundcheck",
         accentHex: "#8C6D46",
         posterSrc: "/images/showcase-grand-stage.jpg",
         instagramUrl: "https://www.instagram.com/emcee.roshni/",
@@ -336,48 +426,50 @@ export const SITE_CONTENT = {
   },
 
   testimonials: {
-    eyebrow: "CLIENT LOVE & STAGE NOTES",
-    title: "Words After the Lights Dim",
-    subtitle:
-      "Notes from couples, parents, and event convenors who trusted Roshni with their milestone.",
+    eyebrow: "04 / CLIENT NOTES",
+    title: "What Families Remember",
     notes: [
       {
         id: "note-1",
         quote:
-          "From our very first call, Roshni asked about the little stories between our families. On the reception night she kept 550 guests effortlessly engaged from the grand entry until dinner—funny without ever being over-the-top, and so warm that both sets of grandparents couldn’t stop praising her.",
+          "On our first call, Roshni asked about the small inside jokes between our two families. At the reception she kept 550 guests attentive right until dinner—witty without ever trying too hard, and both sets of grandparents kept asking who she was.",
         author: "Anoop & Merin",
         celebration: "Wedding Reception",
         location: "Kochi",
+        guestCount: "550 Guests",
         category: "weddings",
         accentHex: "#C59B5F",
       },
       {
         id: "note-2",
         quote:
-          "For our daughter’s First Holy Communion, we wanted someone graceful who respected the sacredness of the day while still making the family lunch joyful. Her seamless blend of Malayalam and English made every elder and child in the hall feel personally welcomed.",
+          "We wanted someone gentle for our daughter’s First Holy Communion who respected the church tradition while keeping lunch warm and lively. Her switch between Malayalam and English felt completely natural.",
         author: "Jijo & Rincy Mathew",
         celebration: "First Holy Communion",
         location: "Kottayam",
+        guestCount: "220 Guests",
         category: "communion",
         accentHex: "#8E9AAF",
       },
       {
         id: "note-3",
         quote:
-          "Even when rain delayed our garden cake-cutting by twenty minutes, nobody in the crowd felt a pause. Roshni stepped in with the sweetest impromptu family trivia around my parents’ 25th anniversary—she turned a logistical hiccup into everyone’s favourite memory of the evening.",
+          "Rain pushed our outdoor cake-cutting back by twenty minutes, and nobody in the crowd even noticed a delay. Roshni improvised a sweet family trivia round on the spot for my parents’ 25th anniversary.",
         author: "Sneha Kurian",
-        celebration: "Silver Jubilee Anniversary",
+        celebration: "Silver Jubilee Dinner",
         location: "Thrissur",
+        guestCount: "140 Guests",
         category: "milestones",
         accentHex: "#C87D65",
       },
       {
         id: "note-4",
         quote:
-          "Crisp diction, zero awkwardness, and remarkable command of a 700-seat auditorium. She transitioned from formal keynote introductions to high-energy youth icebreakers without missing a beat.",
-        author: "Program Committee",
-        celebration: "Annual Youth & Leadership Conference",
+          "Clear diction, zero awkwardness, and real command of a 700-seat hall. She moved from formal dignitary introductions to youth crowd interaction without missing a beat.",
+        author: "Organising Committee",
+        celebration: "Annual Youth Conference",
         location: "Ernakulam",
+        guestCount: "700 Delegates",
         category: "corporate",
         accentHex: "#8C6D46",
       },
@@ -385,10 +477,10 @@ export const SITE_CONTENT = {
   },
 
   booking: {
-    eyebrow: "SAVE THE DATE • DIRECT INQUIRY",
-    title: "Shall We Hold Your Date?",
+    eyebrow: "05 / SAVE THE DATE",
+    title: "Check Roshni’s Calendar",
     subtitle:
-      "Choose your celebration details below to compose a ready-to-send inquiry directly to Roshni’s inbox or Instagram DM—no long forms, no waiting.",
+      "Pick your celebration below—your invitation card composes itself live, ready to send by email or Instagram DM in one tap.",
     chips: [
       {
         id: "chip-wedding",

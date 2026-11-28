@@ -1,5 +1,6 @@
 import { AccentProvider } from "@/context/AccentContext";
 import { StoryThread } from "@/components/StoryThread";
+import { StageCursorFollower, PluckableString } from "@/components/InteractivePrimitives";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { StorySection } from "@/components/StorySection";
@@ -8,12 +9,14 @@ import { ShowcaseSection } from "@/components/ShowcaseSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { BookingSection } from "@/components/BookingSection";
 import { Footer } from "@/components/Footer";
-import { SoundwaveDivider } from "@/components/SvgMotifs";
 
 export default function HomePage() {
   return (
     <AccentProvider>
       <div className="paper-noise paper-grain min-h-screen flex flex-col">
+        {/* Contextual Studio Cursor Pill on Desktop */}
+        <StageCursorFollower />
+
         {/* Continuous Scroll-Driven Metallic SVG Story Thread */}
         <StoryThread />
 
@@ -21,27 +24,27 @@ export default function HomePage() {
         <Navbar />
 
         <main className="flex-1">
-          {/* Section 1: The Opening Cue (Hero) */}
+          {/* Section 1: The Opening Cue */}
           <HeroSection />
 
           {/* Section 2: The Heart ("My Emcee Story" / എൻ്റെ Emcee കഥ) */}
           <StorySection />
 
-          {/* Section 3: Celebrations & Services (Category-Shifting Metallic Showcase) */}
+          {/* Section 3: Celebrations & Run-of-Show (Sticky Curtain-Wipe Stage) */}
           <CelebrationsSection />
 
-          {/* Soundwave-to-Thread Transition */}
-          <div className="mx-auto max-w-5xl px-6">
-            <SoundwaveDivider />
+          {/* Interactive Pluckable Acoustic Thread Bridge */}
+          <div className="mx-auto max-w-6xl px-5 sm:px-8 -my-6">
+            <PluckableString />
           </div>
 
-          {/* Section 4: Stage Showcase ("Moments in Motion") */}
+          {/* Section 4: Moments in Motion (Interactive Expanding Reel Deck) */}
           <ShowcaseSection />
 
-          {/* Section 5: Client Love & Stage Notes */}
+          {/* Section 5: Client Notes (Auto-Advancing Editorial Reader) */}
           <TestimonialsSection />
 
-          {/* Section 6: Seamless Booking ("Save the Date" — Replacing Linktree) */}
+          {/* Section 6: Save the Date (Live Typeset Invitation Studio) */}
           <BookingSection />
         </main>
 
